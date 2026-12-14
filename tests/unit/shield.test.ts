@@ -189,3 +189,58 @@ describe("Scam registry", () => {
     expect(registrySignal("0123456789", { confirmed: 0, pending: 0 })).toBeNull();
   });
 });
+
+describe("Shield WhatsApp bot", async () => {
+  const { twilioSignature, parseReport, formatVerdict } = await import("@/lib/shield/whatsapp");
+
+  it("signs the URL plus every parameter sorted by name, as Twilio documents", async () => {
+    const { createHmac } = await import("node:crypto");
+    const params = { To: "whatsapp:+14155238886", Body: "is this real?", From: "whatsapp:+2348030000000", NumMedia: "0" };
+    // Built by hand: URL, then name+value for Body, From, NumMedia, To in alphabetical order.
+    const signed = "https://x.test/api/shield/whatsapp" + "Bodyis this real?" + "Fromwhatsapp:+2348030000000" + "NumMedia0" + "Towhatsapp:+14155238886";
+    const expected = createHmac("sha1", "token").update(signed).digest("base64");
+    expect(twilioSignature("token", "https://x.test/api/shield/whatsapp", params)).toBe(expected);
+    expect(twilioSignature("token", "https://x.test/api/shield/whatsapp", { ...params, Body: "tampered" })).not.toBe(expected);
+  });
+
+  it("reads 'report <account> <what happened>'", () => {
+    expect(parseReport("report 012 345 6789 collected 50k and blocked me")).toEqual({ accountNumber: "0123456789", what: "collected 50k and blocked me" });
+    expect(parseReport("report 12345 too short")).toBeNull();
+    expect(parseReport("is this vendor real?")).toBeNull();
+  });
+
+  it("formats a verdict under WhatsApp's length limit with a share link", () => {
+    const v = decide(scanChat("send me the OTP. pay full amount before delivery"), true);
+    const msg = formatVerdict({ ...v, checkId: "abc123", readText: "", account: { accountNumber: "0123456789", bankName: "Opay", resolvedName: "Blessing Okon" }, price: null, checked: { ai: false, bank: true, registry: true, prices: false, screenshot: false, voiceNote: false } }, "https://x.test");
+    expect(msg).toContain("🔴");
+    expect(msg).toContain("BLESSING OKON");
+    expect(msg).toContain("https://x.test/shield/r/abc123");
+    expect(msg.length).toBeLessThan(1600);
+  });
+});
+
+describe("Shield USSD menu", async () => {
+  const { ussdStep, ussdVerdict } = await import("@/lib/shield/ussd");
+
+  it("walks the check flow: menu, account, bank, check", () => {
+    expect(ussdStep("")).toMatchObject({ kind: "screen", text: expect.stringMatching(/^CON .*1\. Check/s) });
+    expect(ussdStep("1")).toMatchObject({ kind: "screen", text: expect.stringMatching(/^CON Enter/) });
+    expect(ussdStep("1*0123456789")).toMatchObject({ kind: "screen", text: expect.stringMatching(/^CON Which bank/) });
+    expect(ussdStep("1*0123456789*6")).toEqual({ kind: "check", accountNumber: "0123456789", bankName: "Opay" });
+  });
+
+  it("walks the report flow and rejects bad input", () => {
+    expect(ussdStep("2*0123456789")).toEqual({ kind: "report", accountNumber: "0123456789" });
+    expect(ussdStep("1*12345")).toMatchObject({ text: expect.stringMatching(/^END/) });
+    expect(ussdStep("1*0123456789*0")).toMatchObject({ text: expect.stringMatching(/^END Choose a bank/) });
+    expect(ussdStep("7")).toMatchObject({ text: expect.stringMatching(/^END/) });
+    expect(ussdStep("3")).toMatchObject({ text: expect.stringMatching(/^END .*OTP/s) });
+  });
+
+  it("fits the verdict on one USSD screen", () => {
+    const v = decide([{ id: "account_name_mismatch", level: "danger", title: "The account isn't in Mama Ruth Foods's name", detail: "", source: "bank" }], true);
+    const s = ussdVerdict({ ...v, checkId: null, readText: "", account: { accountNumber: "0123456789", bankName: null, resolvedName: "A Very Long Account Holder Name That Goes On" }, price: null, checked: { ai: false, bank: true, registry: true, prices: false, screenshot: false, voiceNote: false } });
+    expect(s.startsWith("END HIGH RISK")).toBe(true);
+    expect(s.length).toBeLessThanOrEqual(182);
+  });
+});

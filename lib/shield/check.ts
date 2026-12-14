@@ -181,7 +181,7 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
     } catch (err) {
       log.warn({ err: String(err) }, "shield: registry unavailable");
     }
-    const bank = await checkBank(accountNumber, input.bankCode, findBankHint(text), vendorName);
+    const bank = await checkBank(accountNumber, input.bankCode, findBankHint(text) ?? (input.bankName ? findBankHint(input.bankName) : null), vendorName);
     checked.bank = bank.checked;
     if (bank.signal) signals.push(bank.signal);
     account = { accountNumber, bankName: bank.bankName, resolvedName: bank.resolvedName };
@@ -202,13 +202,15 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
   const enough = text.length >= 60 || checked.bank;
   const verdict = decide(signals, enough);
 
+  let checkId: string | null = null;
   try {
-    await db().shieldCheck.create({
+    ({ id: checkId } = await db().shieldCheck.create({
       data: { channel, level: verdict.level, riskScore: verdict.riskScore, signals: verdict.signals.map((s) => ({ id: s.id, level: s.level, title: s.title })) },
-    });
+      select: { id: true },
+    }));
   } catch (err) {
     log.warn({ err: String(err) }, "shield: check not saved");
   }
 
-  return { ...verdict, readText: text, account, price, checked };
+  return { ...verdict, checkId, readText: text, account, price, checked };
 }

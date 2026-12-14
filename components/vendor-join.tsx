@@ -238,7 +238,7 @@ function VendorShowcase({
 }
 
 /** Custom searchable bank picker — avoids Chromium/webview native <select> double-arrow glitches and makes 250+ banks fast to pick. */
-function BankPicker({
+export function BankPicker({
   banks,
   value,
   onChange,

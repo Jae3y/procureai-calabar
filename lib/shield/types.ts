@@ -65,11 +65,15 @@ export type ShieldInput = {
   /** The account the vendor asked to be paid into, if the buyer typed it separately. */
   accountNumber?: string;
   bankCode?: string;
+  /** A bank name as people say it ("GTB", "Opay"), when there is no bank code. */
+  bankName?: string;
   /** The business or person the vendor says they are. */
   vendorName?: string;
 };
 
 export type ShieldResult = Verdict & {
+  /** The saved check, for a shareable verdict link. Null if it could not be saved. */
+  checkId: string | null;
   /** What the engine read: the chat as typed, plus any screenshot or voice-note transcript. Not stored. */
   readText: string;
   account: { accountNumber: string; bankName: string | null; resolvedName: string | null } | null;
