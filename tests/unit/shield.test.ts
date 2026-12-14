@@ -39,11 +39,13 @@ describe("Shield scam patterns", () => {
     expect(ids("na only one remain, plenty people dey ask")).toContain("pressure_to_pay_now");
     expect(ids("Offer ends today, transfer now now")).toContain("pressure_to_pay_now");
     expect(ids("the rider is waiting downstairs")).toContain("pressure_to_pay_now");
+    expect(ids("abeg do quick, two other customers don dey ask for am")).toContain("pressure_to_pay_now");
   });
 
   it("catches half upfront and refused inspection as warnings", () => {
     expect(ids("send half now, balance on delivery")).toContain("large_part_upfront");
     expect(ids("we don't allow inspection, just pay")).toContain("refuses_inspection");
+    expect(ids("we no get physical shop, na online we dey")).toContain("refuses_inspection");
   });
 
   it("credits a vendor who offers payment on delivery", () => {

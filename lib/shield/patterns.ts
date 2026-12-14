@@ -42,13 +42,14 @@ export const PATTERNS: readonly Pattern[] = [
   // Pressure to pay now.
   P("pressure_to_pay_now", /\b(today only|only today|last day|ends today|offer ends|promo ends|before (it|price) (finish|increase|go up)|price (go|will) (increase|go up))\b/i),
   P("pressure_to_pay_now", /\b(only one|last one|one (remain|left)|e remain (only )?one|remaining one)\b/i),
-  P("pressure_to_pay_now", /\b(many|plenty|other|another) (people|customers|buyers) (dey |are )?(ask|asking|waiting|want|interested)\b/i),
+  P("pressure_to_pay_now", /\b(many|plenty|other|another|two|three|\d+)( other)? (people|customers|buyers) (don |dey |are |don dey )*(ask|asking|waiting|want|interested|book)\b/i),
   P("pressure_to_pay_now", /\b(pay|send|transfer)\b.{0,20}\b(now now|right now|immediately|asap|fast fast|quick)\b/i),
   P("pressure_to_pay_now", /\b(driver|rider|dispatch|bike man|waybill)\b.{0,30}\b(waiting|dey wait|is here|don come|on (the|his) way)\b/i),
 
   // Refusing inspection or pickup.
   P("refuses_inspection", /\bno (inspection|pick ?up|pickup|viewing|visit)\b|\b(i|we) (don'?t|do not|no dey) (do|allow) (inspection|pick ?up|pickup|viewing|visit)\b/i),
   P("refuses_inspection", /\b(you )?(can'?t|cannot|no fit) (come|see|inspect|visit|check)\b.{0,25}\b(shop|store|warehouse|office|goods|item|place)\b/i),
+  P("refuses_inspection", /\b(we|i) (no get|don'?t have|do not have) (a )?(physical )?(shop|store|office)\b/i),
 
   // In the vendor's favour.
   P("pay_on_delivery", /\b(pay(ment)?|pay me) (on|after|when you (receive|see|collect|get))\s*(delivery|it|am|the (goods|item|order))?\b|\bpod\b|\bpay when (e|it) reach\b/i),

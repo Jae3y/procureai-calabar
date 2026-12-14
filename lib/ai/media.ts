@@ -59,17 +59,26 @@ async function readWithBedrock(bytes: Uint8Array, mimeType: string): Promise<str
   return parseTranscript((res.output?.message?.content ?? []).map((b) => b.text ?? "").join(""));
 }
 
-async function readWithOpenAiCompatible(bytes: Uint8Array, mimeType: string): Promise<string> {
+type VisionProvider = { key: string; baseUrl: string; model: string };
+
+/** The providers to try for a screenshot, in order: the primary AI, then the backup (Gemini reads images). */
+function visionProviders(): VisionProvider[] {
   const e = env();
-  if (!e.AI_API_KEY) throw new AiUnavailableError("disabled", "screenshot: no AI provider is configured");
-  const url = `${e.AI_BASE_URL.replace(/\/+$/, "")}/chat/completions`;
+  const out: VisionProvider[] = [];
+  if (e.AI_API_KEY) out.push({ key: e.AI_API_KEY, baseUrl: e.AI_BASE_URL, model: e.AI_VISION_MODEL || e.AI_MODEL });
+  if (e.AI_BACKUP_API_KEY) out.push({ key: e.AI_BACKUP_API_KEY, baseUrl: e.AI_BACKUP_BASE_URL, model: e.AI_BACKUP_MODEL });
+  return out;
+}
+
+async function readWithOpenAiCompatible(bytes: Uint8Array, mimeType: string, p: VisionProvider): Promise<string> {
+  const url = `${p.baseUrl.replace(/\/+$/, "")}/chat/completions`;
   const thinking = new URL(url).hostname === "generativelanguage.googleapis.com" ? { reasoning_effort: "none" } : {};
   const res = await fetch(url, {
     method: "POST",
-    headers: { Authorization: `Bearer ${e.AI_API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${p.key}`, "Content-Type": "application/json" },
     signal: AbortSignal.timeout(25_000),
     body: JSON.stringify({
-      model: e.AI_VISION_MODEL || e.AI_MODEL,
+      model: p.model,
       ...thinking,
       temperature: 0,
       response_format: { type: "json_object" },
@@ -102,15 +111,20 @@ export async function readChatScreenshot(bytes: Uint8Array, mimeType: string): P
       log.warn({ ai: { task: "shield.screenshot", provider: "bedrock", error: String(err) } }, "screenshot read failed on Bedrock; trying the next provider");
     }
   }
-  try {
-    const text = await readWithOpenAiCompatible(bytes, mimeType);
-    log.info({ ai: { task: "shield.screenshot", latencyMs: Math.round(performance.now() - started) } }, "ai ok");
-    return text;
-  } catch (err) {
-    if (err instanceof AiUnavailableError) throw err;
-    const timedOut = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-    throw new AiUnavailableError(timedOut ? "timeout" : "http", `screenshot: ${String(err)}`);
+  let last: unknown = new AiUnavailableError("disabled", "screenshot: no AI provider is configured");
+  for (const p of visionProviders()) {
+    try {
+      const text = await readWithOpenAiCompatible(bytes, mimeType, p);
+      log.info({ ai: { task: "shield.screenshot", model: p.model, latencyMs: Math.round(performance.now() - started) } }, "ai ok");
+      return text;
+    } catch (err) {
+      last = err;
+      log.warn({ ai: { task: "shield.screenshot", model: p.model, error: String(err) } }, "screenshot read failed; trying the next provider");
+    }
   }
+  if (last instanceof AiUnavailableError) throw last;
+  const timedOut = last instanceof Error && (last.name === "TimeoutError" || last.name === "AbortError");
+  throw new AiUnavailableError(timedOut ? "timeout" : "http", `screenshot: ${String(last)}`);
 }
 
 export function voiceNotesEnabled(): boolean {
