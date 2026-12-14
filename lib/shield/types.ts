@@ -9,7 +9,7 @@
 export type SignalLevel = "danger" | "warning" | "good";
 
 export type SignalId =
-  // Danger: any one of these is enough to stop and not pay.
+  // Danger: a single one of these is enough to stop and not pay.
   | "asks_for_otp_or_pin"
   | "full_payment_upfront"
   | "third_party_account"
