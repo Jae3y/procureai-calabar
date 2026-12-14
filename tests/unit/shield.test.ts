@@ -1,0 +1,191 @@
+import { describe, expect, it } from "vitest";
+import { findAccountNumbers, findBankHint, scanChat } from "@/lib/shield/patterns";
+import { decide } from "@/lib/shield/verdict";
+import { fenceFacts } from "@/lib/shield/ai";
+import { matchItem, medianNaira, priceSignal, type PriceIndex } from "@/lib/shield/prices";
+import { registrySignal, REPORTERS_FOR_DANGER } from "@/lib/shield/registry";
+
+const ids = (text: string) => scanChat(text).map((s) => s.id).sort();
+
+describe("Shield scam patterns", () => {
+  it("catches an OTP request in English and in Pidgin", () => {
+    expect(ids("Please send me the OTP the bank sent you so I can confirm the payment")).toContain("asks_for_otp_or_pin");
+    expect(ids("abeg read me the code wey the bank send you")).toContain("asks_for_otp_or_pin");
+    expect(ids("forward your card details let me process it")).toContain("asks_for_otp_or_pin");
+  });
+
+  it("catches full payment upfront, including 'we don't do pay on delivery'", () => {
+    expect(ids("You have to pay the full amount before I ship")).toContain("full_payment_upfront");
+    expect(ids("Sorry we don't do pay on delivery")).toContain("full_payment_upfront");
+    expect(ids("make you send the money first")).toContain("full_payment_upfront");
+  });
+
+  it("does not credit 'pay on delivery' when the vendor refuses it", () => {
+    const found = ids("No pay on delivery o, pay the full money first");
+    expect(found).toContain("full_payment_upfront");
+    expect(found).not.toContain("pay_on_delivery");
+  });
+
+  it("catches third-party accounts and 'my account has an issue'", () => {
+    expect(ids("Pay into my sister's account, Opay 8123456789")).toContain("third_party_account");
+    expect(ids("my account dey get issue, use this other account")).toContain("third_party_account");
+  });
+
+  it("catches advance fees invented after the deal", () => {
+    expect(ids("Your goods have arrived, pay the clearance fee before release")).toContain("advance_fee");
+  });
+
+  it("catches pressure tactics", () => {
+    expect(ids("na only one remain, plenty people dey ask")).toContain("pressure_to_pay_now");
+    expect(ids("Offer ends today, transfer now now")).toContain("pressure_to_pay_now");
+    expect(ids("the rider is waiting downstairs")).toContain("pressure_to_pay_now");
+  });
+
+  it("catches half upfront and refused inspection as warnings", () => {
+    expect(ids("send half now, balance on delivery")).toContain("large_part_upfront");
+    expect(ids("we don't allow inspection, just pay")).toContain("refuses_inspection");
+  });
+
+  it("credits a vendor who offers payment on delivery", () => {
+    expect(ids("No wahala, you can pay on delivery when you see the goods")).toEqual(["pay_on_delivery"]);
+  });
+
+  it("finds nothing in an ordinary conversation", () => {
+    expect(ids("Good morning, do you have 50kg rice? Yes we do, it's 78k. Okay I'll come to the shop tomorrow.")).toEqual([]);
+  });
+
+  it("quotes the words that triggered each signal", () => {
+    const [s] = scanChat("Hello boss. Please send me the OTP now");
+    expect(s?.evidence).toMatch(/OTP/);
+  });
+});
+
+describe("Shield account and bank detection", () => {
+  it("finds a 10-digit account number, with or without spaces", () => {
+    expect(findAccountNumbers("GTB 0123456789 Adaeze")).toEqual(["0123456789"]);
+    expect(findAccountNumbers("acct: 012 345 6789")).toEqual(["0123456789"]);
+  });
+
+  it("ignores phone numbers and longer numbers", () => {
+    expect(findAccountNumbers("call me on +234 8031234567")).toEqual([]);
+    expect(findAccountNumbers("my BVN is 22212345678")).toEqual([]);
+  });
+
+  it("maps short bank names to the official name", () => {
+    expect(findBankHint("pay to GTB")?.test("Guaranty Trust Bank")).toBe(true);
+    expect(findBankHint("my moniepoint")?.test("Moniepoint MFB")).toBe(true);
+    expect(findBankHint("no bank here")).toBeNull();
+  });
+});
+
+describe("Shield verdict", () => {
+  const sig = (text: string) => scanChat(text);
+
+  it("any danger signal makes the vendor high risk", () => {
+    const v = decide(sig("send me the OTP"), true);
+    expect(v.level).toBe("high_risk");
+    expect(v.headline).toMatch(/don't pay/i);
+  });
+
+  it("warnings alone mean caution", () => {
+    expect(decide(sig("send half now please"), true).level).toBe("caution");
+  });
+
+  it("never says 'safe': the best result is no red flags", () => {
+    const v = decide(sig("you can pay on delivery"), true);
+    expect(v.level).toBe("no_red_flags");
+    expect(v.headline).not.toMatch(/safe/i);
+  });
+
+  it("says when there isn't enough to judge", () => {
+    expect(decide([], false).level).toBe("not_enough_info");
+  });
+
+  it("keeps the risk score between 0 and 100 and puts dangers first", () => {
+    const v = decide(sig("send OTP. pay full amount before delivery. clearance fee before release. use my brother's account. only one left"), true);
+    expect(v.riskScore).toBe(100);
+    expect(v.signals[0]?.level).toBe("danger");
+    expect(decide(sig("you can pay on delivery"), true).riskScore).toBe(0);
+  });
+});
+
+describe("Shield AI fence", () => {
+  const chat = "Vendor: Mama Ruth Foods here. 50kg rice na 85k. Abeg send am now now, plenty people dey wait.";
+
+  it("keeps a tactic only when its quote is really in the chat", () => {
+    const f = fenceFacts(chat, {
+      vendorName: "Mama Ruth Foods",
+      item: "50kg rice",
+      quotedPriceNaira: 85_000,
+      tactics: [
+        { id: "pressure_to_pay_now", quote: "plenty people dey wait" },
+        { id: "asks_for_otp_or_pin", quote: "send me your OTP" }, // invented: not in the chat
+      ],
+    }, "test");
+    expect(f.signals.map((s) => s.id)).toEqual(["pressure_to_pay_now"]);
+    expect(f.signals[0]?.source).toBe("ai");
+  });
+
+  it("drops tactic ids outside the fixed list, and a vendor name the chat doesn't contain", () => {
+    const f = fenceFacts(chat, { vendorName: "Trusted Vendor Ltd", item: null, quotedPriceNaira: null, tactics: [{ id: "vendor_is_trustworthy", quote: "Mama Ruth Foods" }] }, "test");
+    expect(f.signals).toEqual([]);
+    expect(f.vendorName).toBeNull();
+  });
+
+  it("keeps a price only when that amount is written in the chat", () => {
+    expect(fenceFacts(chat, { vendorName: null, item: "rice", quotedPriceNaira: 85_000, tactics: [] }, "t").quotedPriceNaira).toBe(85_000);
+    expect(fenceFacts(chat, { vendorName: null, item: "rice", quotedPriceNaira: 60_000, tactics: [] }, "t").quotedPriceNaira).toBeNull();
+  });
+});
+
+describe("Calabar Fair Price Index", () => {
+  const index: PriceIndex = {
+    title: "t",
+    collectedBy: "t",
+    method: "t",
+    observations: [
+      { item: "Rice (50kg bag)", aliases: ["bag of rice", "50kg rice"], unit: "50kg bag", market: "Watt Market", priceNaira: 80_000, observedOn: "2026-12-15" },
+      { item: "Rice (50kg bag)", aliases: [], unit: "50kg bag", market: "Marian Market", priceNaira: 84_000, observedOn: "2026-12-15" },
+      { item: "Rice (50kg bag)", aliases: [], unit: "50kg bag", market: "Watt Market", priceNaira: 82_000, observedOn: "2026-12-14" },
+      { item: "Rice cooker", aliases: [], unit: "1 piece", market: "Watt Market", priceNaira: 35_000, observedOn: "2026-12-15" },
+    ],
+  };
+
+  it("takes the median, in whole naira", () => {
+    expect(medianNaira([80_000, 84_000, 82_000])).toBe(82_000);
+    expect(medianNaira([1, 2])).toBe(1);
+  });
+
+  it("matches the right item and never confuses rice with a rice cooker", () => {
+    const m = matchItem("50kg bag of rice", index);
+    expect(m?.item).toBe("Rice (50kg bag)");
+    expect(m?.medianNaira).toBe(82_000);
+    expect(m?.samples).toBe(3);
+    expect(matchItem("rice cooker", index)?.item).toBe("Rice cooker");
+    expect(matchItem("generator", index)).toBeNull();
+  });
+
+  it("flags quotes far below or well above the market, and credits fair ones", () => {
+    const m = matchItem("50kg rice", index)!;
+    expect(priceSignal(40_000, m).id).toBe("price_far_below_market");
+    expect(priceSignal(120_000, m).id).toBe("price_above_market");
+    expect(priceSignal(85_000, m).id).toBe("price_fair");
+  });
+});
+
+describe("Scam registry", () => {
+  it("one unconfirmed report is a warning, not a danger", () => {
+    expect(registrySignal("0123456789", { confirmed: 0, pending: 1 })?.level).toBe("warning");
+  });
+
+  it("a confirmed report, or enough separate reporters, is a danger", () => {
+    expect(registrySignal("0123456789", { confirmed: 1, pending: 0 })?.id).toBe("reported_account");
+    expect(registrySignal("0123456789", { confirmed: 0, pending: REPORTERS_FOR_DANGER })?.level).toBe("danger");
+  });
+
+  it("never shows the full account number", () => {
+    const s = registrySignal("0123456789", { confirmed: 1, pending: 0 });
+    expect(s?.title).not.toContain("0123456789");
+    expect(registrySignal("0123456789", { confirmed: 0, pending: 0 })).toBeNull();
+  });
+});

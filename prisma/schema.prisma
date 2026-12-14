@@ -782,3 +782,50 @@ model ListingReport {
   @@index([listingId])
   @@index([listingId, reporterKey])
 }
+
+// ── ProcureAI Shield (built during the TCC Hackathon 2026 sprint) ─────────────────────────────────────────────────────
+
+enum ScamReportStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+/// A buyer reported a bank account used in a scam. Counted per account number; one report per reporter per account.
+/// PENDING reports show as "unconfirmed"; the owner confirms or rejects them at /admin/shield.
+model ScamReport {
+  id              String           @id @default(cuid())
+  /// The 10-digit NUBAN the vendor asked to be paid into (CHECK in the migration).
+  accountNumber   String
+  bankName        String?
+  vendorName      String           @default("")
+  /// What happened, in the reporter's words (1–600 characters).
+  what            String
+  amountLostNaira Int?
+  /// web, whatsapp or ussd.
+  channel         String
+  /// "ip:<keyed hash>" or "wa:<keyed hash>" or "ussd:<keyed hash>": never the address or phone number itself.
+  reporterKey     String
+  status          ScamReportStatus @default(PENDING)
+  reviewedAt      DateTime?
+  reviewNote      String?
+  createdAt       DateTime         @default(now())
+
+  @@unique([accountNumber, reporterKey])
+  @@index([accountNumber, status])
+  @@index([status, createdAt])
+}
+
+/// One Shield check, kept so a verdict can be shared as a link and so Shield can count what it catches.
+/// Never stores the chat, the screenshot, the voice note or the account number: only the verdict and signal titles.
+model ShieldCheck {
+  id        String   @id @default(cuid())
+  channel   String
+  level     String
+  riskScore Int
+  /// [{ id, level, title }] of each signal found.
+  signals   Json
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

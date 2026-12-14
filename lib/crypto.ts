@@ -62,6 +62,11 @@ export function reporterKeyForIp(ip: string): string {
   return `ip:${mac("reporter", ip).slice(0, 22)}`;
 }
 
+/** Who reported a scam account on WhatsApp or USSD: a keyed hash of the phone number, never the number. */
+export function reporterKeyForPhone(channel: "wa" | "ussd", phone: string): string {
+  return `${channel}:${mac("reporter", `phone:${phone.replace(/\D/g, "")}`).slice(0, 22)}`;
+}
+
 // ── Signed, unguessable record URLs ────────────────────────────────────────
 
 /** "<orderId>.<mac>" — the order id alone is not enough to open a record. */

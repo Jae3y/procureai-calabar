@@ -90,6 +90,26 @@ const EnvSchema = z
      * 0 turns the sign-up lookup off.
      */
     VENDOR_BANK_LOOKUPS_PER_DAY: z.coerce.number().int().min(0).max(100_000).default(150),
+    /**
+     * ProcureAI Shield. Live bank-account name lookups Shield may make per day across every channel (web, WhatsApp,
+     * USSD). Same reasoning as VENDOR_BANK_LOOKUPS_PER_DAY: the checker is open to anyone. 0 turns Shield's lookup off.
+     */
+    SHIELD_BANK_LOOKUPS_PER_DAY: z.coerce.number().int().min(0).max(100_000).default(200),
+    /** Model used to read chat screenshots. Empty: AI_MODEL (Gemini Flash reads images). Bedrock uses AWS_BEDROCK_MODEL. */
+    AI_VISION_MODEL: z.string().default(""),
+    /** Groq key for voice-note transcription (Whisper). Empty: voice notes are declined politely. */
+    GROQ_API_KEY: z.string().default(""),
+    GROQ_TRANSCRIBE_MODEL: z.string().default("whisper-large-v3-turbo"),
+    /** Twilio WhatsApp: the Shield bot. All three must be set for /api/shield/whatsapp to answer. */
+    TWILIO_ACCOUNT_SID: z.string().default(""),
+    TWILIO_AUTH_TOKEN: z.string().default(""),
+    /** The sender, e.g. "whatsapp:+14155238886" (Twilio's sandbox number). */
+    TWILIO_WHATSAPP_FROM: z.string().default(""),
+    /**
+     * Africa's Talking USSD posts to /api/shield/ussd?key=…, and sends no signature of its own, so the callback URL
+     * carries this secret. Empty: the USSD endpoint refuses every request.
+     */
+    USSD_CALLBACK_SECRET: z.string().default(""),
     /** The owner's account email: failed payouts, disputes and deletion requests are sent there. */
     OPS_ALERT_EMAIL: z.string().default(""),
     /** "Continue with Google": the OAuth client from Google Cloud. The button is hidden until both are set. */
