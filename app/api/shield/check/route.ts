@@ -1,3 +1,4 @@
+import { SHIELD_CHECK_MAX_BODY_BYTES } from "@/lib/shield/limits";
 import { route } from "@/lib/http/route";
 import { checkVendor } from "@/lib/shield/check";
 import { CheckBody, toShieldInput, type CheckBodyT } from "@/lib/shield/input";
@@ -15,6 +16,8 @@ export const POST = route<CheckBodyT>(
   {
     name: "shield.check",
     input: CheckBody,
+    // Text, plus a screenshot and a voice note as base64, with room for the JSON around them.
+    maxBodyBytes: SHIELD_CHECK_MAX_BODY_BYTES,
     limits: ({ ip }) => [
       { key: `shield:${ip}`, limit: 12, windowSeconds: 600 },
       { key: `shield-day:${ip}`, limit: 60, windowSeconds: 86_400 },

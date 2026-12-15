@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { env } from "@/lib/env";
 import { log } from "@/lib/log";
+import { scrubString, scrubValue } from "@/lib/sentry-options";
 
 /**
  * Error reports to Sentry, sent straight to its HTTP "envelope" endpoint: no SDK, so nothing to break the
  * Next.js build and nothing loaded in the browser (browser errors come through /api/client-error first).
  * Off until SENTRY_DSN is set. A report carries the error, where it happened and a correlation id to find
- * the full logs; never cookies, headers, request bodies, passwords or bank details.
+ * the full logs; emails and phone or account numbers in the message are masked, and never cookies, headers, request bodies, passwords or bank details.
  */
 
 type Dsn = { endpoint: string; publicKey: string; raw: string };
@@ -73,9 +74,9 @@ export function buildEvent(err: unknown, ctx: ReportContext, now = new Date()) {
     environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV ?? "development",
     ...(process.env.VERCEL_GIT_COMMIT_SHA ? { release: process.env.VERCEL_GIT_COMMIT_SHA } : {}),
     tags: { where: ctx.where, ...(ctx.correlationId ? { correlation_id: ctx.correlationId } : {}) },
-    ...(ctx.extra ? { extra: ctx.extra } : {}),
+    ...(ctx.extra ? { extra: scrubValue(ctx.extra) as Record<string, unknown> } : {}),
     exception: {
-      values: [{ type: e.name || "Error", value: e.message.slice(0, 1000), stacktrace: { frames: framesFrom(e.stack) } }],
+      values: [{ type: e.name || "Error", value: scrubString(e.message).slice(0, 1000), stacktrace: { frames: framesFrom(e.stack) } }],
     },
   };
 }

@@ -16,7 +16,7 @@ const Body = z.object({
 
 /** POST /api/shield/report: report an account that scammed you. One report per person per account. */
 export const POST = route<z.output<typeof Body>>(
-  { name: "shield.report", input: Body, limits: ({ ip }) => [{ key: `shield-report:${ip}`, limit: 5, windowSeconds: 3_600 }] },
+  { name: "shield.report", input: Body, maxBodyBytes: 8_000, limits: ({ ip }) => [{ key: `shield-report:${ip}`, limit: 5, windowSeconds: 3_600 }] },
   async ({ input, ip }) => {
     const r = await reportScamAccount({ ...input, channel: "web", reporterKey: reporterKeyForIp(ip) });
     return { status: r.created ? 201 : 200, body: { ok: true, updated: !r.created } };

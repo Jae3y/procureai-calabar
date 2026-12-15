@@ -2,8 +2,10 @@ import { reporterKeyForPhone } from "@/lib/crypto";
 import { DomainError } from "@/lib/domain/errors";
 import { env } from "@/lib/env";
 import { runAfterResponse } from "@/lib/http/after";
+import { MAX_WEBHOOK_BYTES, readTextLimited, tooLargeResponse } from "@/lib/http/body";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { log } from "@/lib/log";
+import { reportError } from "@/lib/notify/sentry";
 import { answerWhatsApp, type IncomingWhatsApp } from "@/lib/shield/answer";
 import { cloudEnabled, type CloudMessage, fetchCloudMedia, markReadTyping, messagesIn, sendCloudText, verifyCloud } from "@/lib/shield/whatsapp-cloud";
 
@@ -27,7 +29,13 @@ export async function GET(req: Request): Promise<Response> {
  */
 export async function POST(req: Request): Promise<Response> {
   if (!cloudEnabled()) return new Response("WhatsApp Cloud API is not set up", { status: 503 });
-  const raw = await req.text();
+  let raw: string;
+  try {
+    raw = await readTextLimited(req, MAX_WEBHOOK_BYTES);
+  } catch (err) {
+    if (err instanceof DomainError) return tooLargeResponse();
+    throw err;
+  }
   if (!verifyCloud(raw, req.headers.get("x-hub-signature-256"))) {
     log.warn({}, "shield: WhatsApp Cloud webhook with a bad signature");
     return new Response("bad signature", { status: 403 });
@@ -63,6 +71,7 @@ async function handle(m: CloudMessage): Promise<void> {
     text = await answerWhatsApp(msg);
   } catch (err) {
     log.error({ err: String(err) }, "shield: WhatsApp Cloud check failed");
+    if (!(err instanceof DomainError)) await reportError(err, { where: "route:shield.whatsapp-cloud" });
     text = err instanceof DomainError ? (err.code === "rate_limited" ? "You've sent a lot of checks this hour. Try again a little later." : err.userMessage) : "Sorry, Shield couldn't finish that check. Try again in a minute.";
   }
   await sendCloudText(m.from, text);
