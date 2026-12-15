@@ -104,13 +104,13 @@ sprint. `git log pre-sprint..HEAD` lists the commits, and `git diff pre-sprint..
 | Fair Price Index: 52 dated, linked prices, exact item matching | `lib/shield/prices.ts`, `data/calabar-prices.json` |
 | Web page, example chats, scam report form | `app/shield/`, `components/shield.tsx` |
 | Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
-| Scam-watch page `/shield/watch` | branch `claude/scam-watch-239241` |
-| Shareable verdict links `/shield/r/[id]` | branch `claude/share-links-98f404` |
-| Public API `/api/v1/shield/check` and docs at `/shield/api` | branch `claude/shield-api-b4a8e0` |
-| Hardened USSD handler | branch `claude/ussd-check-b81dff` |
-| Production readiness: Sentry scrubbing, consent-gated PostHog, `/api/health` version, request-size limits across `/api/shield/*` | branch `claude/prod-ready-856c8e` |
+| Scam-watch page `/shield/watch` | `app/shield/watch/`, `lib/shield/watch.ts`, `app/api/shield/watch/` |
+| Shareable verdict links `/shield/r/[id]` | `lib/shield/share.ts`, `app/shield/r/[id]/`, `app/api/shield/share/` |
+| Public API `/api/v1/shield/check` and docs at `/shield/api` | `lib/shield/api/`, `app/api/v1/`, `app/shield/api/` |
+| Hardened USSD handler | `lib/shield/ussd-handler.ts`, `app/api/shield/ussd/` |
+| Production readiness: Sentry scrubbing, consent-gated PostHog, `/api/health` version, request-size limits across `/api/shield/*` | `lib/notify/sentry.ts`, `lib/http/body.ts`, `app/api/health/` |
 
-The four feature branches above are committed and finished; they are merged into the submitted build as the branches land.
+All of the above is merged into the submitted build and deployed at https://procureai-calabar.vercel.app/shield.
 
 ## Existing before the sprint
 
@@ -149,7 +149,7 @@ Never commit keys. `.env` files are ignored by git.
 
 | Suite | Count | Status |
 |---|---|---|
-| Unit (`npm run test:unit`, Vitest) | **378 tests in 35 files**, 37 of them for Shield rules, verdict and prices | All pass (run on 15 Dec 2026) |
+| Unit (`npm run test:unit`, Vitest) | **419 tests in 39 files**, 37 of them for Shield rules, verdict and prices | All pass (run on 15 Dec 2026) |
 | Integration (`npm run test:integration`, real Postgres) | 320 tests declared in 43 files, 15 of them for the Shield tables and registry | Run in CI against a throwaway Postgres; not re-run for this README |
 | End to end (Playwright) | 2 tests | Not re-run for this README |
 

@@ -1,5 +1,6 @@
 import { reporterKeyForPhone, safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
+import { MAX_WEBHOOK_BYTES, readTextLimited, tooLargeResponse } from "@/lib/http/body";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { checkVendor } from "@/lib/shield/check";
 import { reportScamAccount } from "@/lib/shield/registry";
@@ -22,7 +23,13 @@ export async function POST(req: Request): Promise<Response> {
   if (!secret || !safeEqual(key, secret)) return new Response("forbidden", { status: 403 });
 
   const fallback = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0]?.trim() || "unknown";
-  const reply = await handleUssd(await req.text(), fallback, {
+  let body: string;
+  try {
+    body = await readTextLimited(req, MAX_WEBHOOK_BYTES);
+  } catch {
+    return tooLargeResponse();
+  }
+  const reply = await handleUssd(body, fallback, {
     rateLimit,
     check: (input) => checkVendor(input, "ussd"),
     report: ({ accountNumber, reporterKey }) =>
