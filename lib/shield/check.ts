@@ -9,6 +9,7 @@ import { AiUnavailableError } from "@/lib/ai/client";
 import { readChatScreenshot, transcribeVoiceNote, voiceNotesEnabled } from "@/lib/ai/media";
 import { readChatWithAi } from "./ai";
 import { assessChat } from "./assess";
+import { expiringMap } from "./memo";
 import { findAccountNumbers, findBankHint } from "./patterns";
 import { registrySignal, registryStatus } from "./registry";
 import { decide, ENOUGH_CHAT } from "./verdict";
@@ -29,6 +30,12 @@ export type BankDirectory = () => Promise<Array<{ name: string; code: string }>>
 
 /** The longest a check waits for the AI reader. After this the fixed rules answer alone, and the page says so. */
 const AI_DEADLINE_MS = 20_000;
+
+/**
+ * The account holder's name, as the bank gave it, kept in this server's memory for an hour. Checking the same account again
+ * then costs no bank lookup. Names are never written to the database.
+ */
+const ownerNames = expiringMap<string>(3_600_000, 500);
 
 let bankCache: { at: number; banks: Array<{ name: string; code: string }> } | null = null;
 
@@ -81,10 +88,12 @@ async function checkBank(accountNumber: string, bankCode: string | undefined, ba
     return none;
   }
   if (!code) return none; // the chat doesn't say which bank: nothing to look up
-  if (!(await takeShieldLookup())) return { ...none, bankName };
+  const key = `${code}:${accountNumber}`;
+  const known = ownerNames.get(key);
+  if (!known && !(await takeShieldLookup())) return { ...none, bankName };
   try {
-    const res = await r.verifyBankAccount({ accountNumber, bankCode: code, consent: true });
-    const resolvedName = res.data.accountName.trim() || null;
+    const resolvedName = known ?? ((await r.verifyBankAccount({ accountNumber, bankCode: code, consent: true })).data.accountName.trim() || null);
+    if (resolvedName && !known) ownerNames.set(key, resolvedName);
     if (!resolvedName) return { ...none, bankName, checked: true, signal: notFound(bankName) };
     if (!vendorName) {
       return {

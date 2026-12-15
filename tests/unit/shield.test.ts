@@ -263,6 +263,16 @@ describe("Shield USSD menu", async () => {
     expect(ussdStep("3")).toMatchObject({ text: expect.stringMatching(/^END .*OTP/s) });
   });
 
+  it("says what the registry knows when the bank can't be asked", () => {
+    const v = decide([], false);
+    const base = { ...v, checkId: null, readText: "", account: { accountNumber: "0123456789", bankName: "Opay", resolvedName: null }, price: null };
+    const off = { ai: false, bank: false, prices: false, screenshot: false, voiceNote: false };
+    const s = ussdVerdict({ ...base, checked: { ...off, registry: true } });
+    expect(s).toMatch(/^END No scam reports/);
+    expect(s.length).toBeLessThanOrEqual(182);
+    expect(ussdVerdict({ ...base, checked: { ...off, registry: false } })).toMatch(/Couldn't check/);
+  });
+
   it("fits the verdict on one USSD screen", () => {
     const v = decide([{ id: "account_name_mismatch", level: "danger", title: "The account isn't in Mama Ruth Foods's name", detail: "", source: "bank" }], true);
     const s = ussdVerdict({ ...v, checkId: null, readText: "", account: { accountNumber: "0123456789", bankName: null, resolvedName: "A Very Long Account Holder Name That Goes On" }, price: null, checked: { ai: false, bank: true, registry: true, prices: false, screenshot: false, voiceNote: false } });

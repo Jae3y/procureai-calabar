@@ -52,6 +52,10 @@ const SHORT = { high_risk: "HIGH RISK. Don't pay.", caution: "CAUTION. Warning s
 
 /** The verdict as one short USSD screen. */
 export function ussdVerdict(r: ShieldResult): string {
+  // The bank could not be asked, but the scam registry was: say what is known instead of only what is not.
+  if (r.level === "not_enough_info" && r.checked.registry) {
+    return "END No scam reports on this account yet.\nThe bank name couldn't be checked now, so ask the vendor for it.\nAvoid full payment upfront.";
+  }
   const lines: string[] = [SHORT[r.level]];
   if (r.account?.resolvedName) lines.push(`Name: ${r.account.resolvedName.toUpperCase().slice(0, 40)}`);
   const worst = r.signals.find((s) => s.level === "danger" || s.level === "warning");
