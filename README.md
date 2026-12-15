@@ -28,7 +28,7 @@ evidence you can check.
 | Scam tactics in the chat | Rules in English **and Nigerian Pidgin** ("pay full money first", "abeg do quick", "we no get physical shop"), plus an AI reader for messy chats |
 | Who really owns the account | A live bank lookup (Paystack account resolve) compared with the vendor's name. "Pay to my brother's account" is flagged |
 | Has this account scammed anyone? | A community scam registry. Reports are counted once per person, and the owner reviews them before they count as confirmed |
-| Is the price believable? | A Calabar price index from Watt and Marian markets (prices are being collected in person; no price is ever made up). Far below market is a classic bait |
+| Is the price believable? | A Fair Price Index of 52 published, dated prices for 26 items, each linked to its source: Jiji phone listings in Calabar, the Lagos State price tracker and national averages for food. It says "Calabar market price" only when every price behind it is from Calabar. Far below market is a classic bait |
 
 It works where people actually are:
 
@@ -56,7 +56,7 @@ git log pre-sprint..HEAD             # the sprint commits, timestamped
 | Screenshot reading (vision model) and voice-note transcription (Whisper) | `lib/ai/media.ts` |
 | Bank-account owner check, with a daily lookup budget and cache | `lib/shield/check.ts` |
 | Community scam registry with owner review | `lib/shield/registry.ts`, `/admin/shield` |
-| Calabar market price index | `lib/shield/prices.ts`, `data/calabar-prices.json` |
+| Fair Price Index (researched, sourced prices) | `lib/shield/prices.ts`, `data/calabar-prices.json` |
 | Web page, shareable verdicts, report form | `app/shield/`, `components/shield.tsx` |
 | WhatsApp bot (Twilio, signature-verified) | `app/api/shield/whatsapp`, `lib/shield/whatsapp.ts` |
 | USSD menu (Africa's Talking) | `app/api/shield/ussd`, `lib/shield/ussd.ts` |
@@ -121,8 +121,8 @@ Design choices that matter:
 
 Shield is free for buyers, and it is the front door to ProcureAI's escrow: when the verdict is "Be careful", the next
 step is to pay through ProcureAI so the money is held until delivery. Next steps after the hackathon: a dedicated
-WhatsApp Business number instead of the Twilio sandbox, a live USSD code with a telco, filling the Calabar price index
-from regular market visits, and partnering with Calabar community groups and market associations to collect and
+WhatsApp Business number instead of the Twilio sandbox, a live USSD code with a telco, adding prices recorded in person at Watt and Marian
+markets to the index, and partnering with Calabar community groups and market associations to collect and
 review scam reports.
 
 ---

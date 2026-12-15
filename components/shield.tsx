@@ -41,7 +41,7 @@ const SOURCE_LABEL: Record<Signal["source"], string> = {
   ai: "Found in the chat by AI",
   bank: "From the bank",
   registry: "From the scam registry",
-  prices: "From the Calabar Fair Price Index",
+  prices: "From the Fair Price Index (published prices)",
 };
 
 async function fileToBase64(file: File): Promise<string> {

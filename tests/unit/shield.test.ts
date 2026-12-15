@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findAccountNumbers, findBankHint, scanChat } from "@/lib/shield/patterns";
 import { decide } from "@/lib/shield/verdict";
 import { fenceFacts } from "@/lib/shield/ai";
-import { matchItem, medianNaira, priceSignal, type PriceIndex } from "@/lib/shield/prices";
+import { matchItem, medianNaira, priceIndex, priceSignal, type PriceIndex } from "@/lib/shield/prices";
 import { registrySignal, REPORTERS_FOR_DANGER } from "@/lib/shield/registry";
 
 const ids = (text: string) => scanChat(text).map((s) => s.id).sort();
@@ -140,16 +140,18 @@ describe("Shield AI fence", () => {
   });
 });
 
-describe("Calabar Fair Price Index", () => {
+describe("Fair Price Index", () => {
+  const src = { url: "https://example.com/prices", observedOn: "2026-12-15" };
   const index: PriceIndex = {
     title: "t",
     collectedBy: "t",
     method: "t",
     observations: [
-      { item: "Rice (50kg bag)", aliases: ["bag of rice", "50kg rice"], unit: "50kg bag", market: "Watt Market", priceNaira: 80_000, observedOn: "2026-12-15" },
-      { item: "Rice (50kg bag)", aliases: [], unit: "50kg bag", market: "Marian Market", priceNaira: 84_000, observedOn: "2026-12-15" },
-      { item: "Rice (50kg bag)", aliases: [], unit: "50kg bag", market: "Watt Market", priceNaira: 82_000, observedOn: "2026-12-14" },
-      { item: "Rice cooker", aliases: [], unit: "1 piece", market: "Watt Market", priceNaira: 35_000, observedOn: "2026-12-15" },
+      { item: "Rice 50kg bag", aliases: ["bag of rice 50kg", "foreign rice 50kg"], unit: "50kg bag", source: "Tracker", area: "Lagos", priceNaira: 80_000, ...src },
+      { item: "Rice 50kg bag", aliases: [], unit: "50kg bag", source: "Survey", area: "Nigeria", priceNaira: 84_000, ...src },
+      { item: "Rice 50kg bag", aliases: [], unit: "50kg bag", source: "Tracker", area: "Lagos", priceNaira: 82_000, ...src, observedOn: "2026-12-14" },
+      { item: "Rice cooker", aliases: [], unit: "1 piece", source: "Jiji listing, Calabar", area: "Calabar", priceNaira: 35_000, ...src },
+      { item: "iPhone 13 Pro", aliases: [], unit: "used", source: "Jiji listing, Calabar", area: "Calabar", priceNaira: 480_000, ...src },
     ],
   };
 
@@ -158,20 +160,42 @@ describe("Calabar Fair Price Index", () => {
     expect(medianNaira([1, 2])).toBe(1);
   });
 
-  it("matches the right item and never confuses rice with a rice cooker", () => {
-    const m = matchItem("50kg bag of rice", index);
-    expect(m?.item).toBe("Rice (50kg bag)");
+  it("matches only the exact item, so a price warning is never borrowed from a different one", () => {
+    const m = matchItem("50 kg Bag of Rice", index);
+    expect(m?.item).toBe("Rice 50kg bag");
     expect(m?.medianNaira).toBe(82_000);
     expect(m?.samples).toBe(3);
+    expect(m?.observedOn).toBe("2026-12-15");
     expect(matchItem("rice cooker", index)?.item).toBe("Rice cooker");
+    expect(matchItem("bag of rice", index)).toBeNull(); // no size: could be 25kg, so no price at all
+    expect(matchItem("iPhone 13 Pro 256GB UK used", index)?.item).toBe("iPhone 13 Pro"); // storage and condition set aside
+    expect(matchItem("iPhone 13", index)).toBeNull(); // never borrows the Pro's price
+    expect(matchItem("iPhone 13 Pro Max", index)).toBeNull();
     expect(matchItem("generator", index)).toBeNull();
   });
 
+  it("says 'Calabar market price' only when every price behind it is from Calabar", () => {
+    const rice = matchItem("rice 50kg", index)!;
+    expect(rice.local).toBe(false);
+    expect(priceSignal(40_000, rice).title).toMatch(/usual market price/);
+    const phone = matchItem("iPhone 13 Pro", index)!;
+    expect(phone.local).toBe(true);
+    expect(priceSignal(185_000, phone).title).toMatch(/Calabar market price/);
+  });
+
   it("flags quotes far below or well above the market, and credits fair ones", () => {
-    const m = matchItem("50kg rice", index)!;
+    const m = matchItem("rice 50kg", index)!;
     expect(priceSignal(40_000, m).id).toBe("price_far_below_market");
     expect(priceSignal(120_000, m).id).toBe("price_above_market");
     expect(priceSignal(85_000, m).id).toBe("price_fair");
+  });
+
+  it("the published index parses, and every price links to its source", () => {
+    const real = priceIndex();
+    expect(real.observations.length).toBeGreaterThan(20);
+    for (const o of real.observations) expect(o.url).toMatch(/^https:\/\//);
+    // The demo scam: an iPhone 13 Pro for ₦185k is far below what it sells for.
+    expect(priceSignal(185_000, matchItem("iPhone 13 Pro 256gb", real)!).id).toBe("price_far_below_market");
   });
 });
 

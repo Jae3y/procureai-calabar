@@ -1,6 +1,674 @@
 {
-  "title": "Calabar Fair Price Index",
-  "collectedBy": "Jackson Sixtus Abetianbe",
-  "method": "Prices asked by sellers at Calabar markets, recorded in person with the market, date and unit. Each observation is one seller's asking price for a buyer paying cash. Nothing here is estimated or generated.",
-  "observations": []
+  "title": "Fair Price Index",
+  "collectedBy": "Researched online on 15 Dec 2026 for ProcureAI Shield (DEC TCC Hackathon), from the published sources linked on each price.",
+  "method": "Each price is copied from a published, dated source and linked: the Lagos State Ministry of Agriculture's December 2026 price tracker, Current Affairs Nigeria's national averages (reviewed 15 Dec 2026), Greenlearners Gadgets' phone price checks (13 Dec 2026), and Jiji phone listings in Calabar and Cross River (asking prices; Jiji shows no listing date, so the date is the day they were read). Where a source gives a range, its low and high ends are both recorded. 'area' says whether a price is from Calabar, Cross River, Lagos or a national average: no Calabar-specific food prices for 2026 were found published, so food items use Lagos and national figures until prices are recorded at Watt and Marian markets. A listing priced far out of line with its own model (a ₦1,700,000 Blackview A20) was left out. Nothing here is estimated or generated.",
+  "observations": [
+    {
+      "item": "Rice 50kg bag",
+      "aliases": [
+        "rice 50kg",
+        "bag of rice 50kg",
+        "50kg rice",
+        "foreign rice 50kg",
+        "imported rice 50kg",
+        "parboiled rice 50kg"
+      ],
+      "unit": "50kg bag",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 62000,
+      "observedOn": "2026-12-01",
+      "note": "Imported long grain. December 2026 tracker."
+    },
+    {
+      "item": "Rice 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 54000,
+      "observedOn": "2026-12-01",
+      "note": "Imported short grain. December 2026 tracker."
+    },
+    {
+      "item": "Rice 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 52000,
+      "observedOn": "2026-12-15",
+      "note": "Parboiled; low end of the published range ₦52,000–₦82,000."
+    },
+    {
+      "item": "Rice 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 82000,
+      "observedOn": "2026-12-15",
+      "note": "Parboiled; high end of the published range ₦52,000–₦82,000."
+    },
+    {
+      "item": "Rice 25kg bag",
+      "aliases": [
+        "rice 25kg",
+        "bag of rice 25kg",
+        "25kg rice",
+        "imported rice 25kg"
+      ],
+      "unit": "25kg bag",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 31000,
+      "observedOn": "2026-12-01",
+      "note": "Imported long grain. December 2026 tracker."
+    },
+    {
+      "item": "Rice 25kg bag",
+      "aliases": [],
+      "unit": "25kg bag",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 26500,
+      "observedOn": "2026-12-01",
+      "note": "Imported short grain. December 2026 tracker."
+    },
+    {
+      "item": "Garri paint",
+      "aliases": [
+        "paint of garri",
+        "garri paint",
+        "white garri paint",
+        "yellow garri paint",
+        "ijebu garri paint"
+      ],
+      "unit": "1 paint",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 1400,
+      "observedOn": "2026-12-01",
+      "note": "White garri. December 2026 tracker."
+    },
+    {
+      "item": "Garri paint",
+      "aliases": [],
+      "unit": "1 paint",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 1500,
+      "observedOn": "2026-12-01",
+      "note": "Yellow garri. December 2026 tracker."
+    },
+    {
+      "item": "Garri paint",
+      "aliases": [],
+      "unit": "1 paint",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 1600,
+      "observedOn": "2026-12-01",
+      "note": "Ijebu garri. December 2026 tracker."
+    },
+    {
+      "item": "Garri 50kg bag",
+      "aliases": [
+        "garri 50kg",
+        "50kg garri",
+        "bag of garri 50kg"
+      ],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 25000,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦25,000–₦38,000."
+    },
+    {
+      "item": "Garri 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 38000,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦25,000–₦38,000."
+    },
+    {
+      "item": "Beans 50kg bag",
+      "aliases": [
+        "beans 50kg",
+        "50kg beans",
+        "bag of beans 50kg",
+        "black eyed beans 50kg"
+      ],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 40000,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦40,000–₦70,000."
+    },
+    {
+      "item": "Beans 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 70000,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦40,000–₦70,000."
+    },
+    {
+      "item": "Onions 50kg bag",
+      "aliases": [
+        "onions 50kg",
+        "onion 50kg",
+        "50kg onions",
+        "bag of onions 50kg"
+      ],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 25000,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦25,000–₦45,000."
+    },
+    {
+      "item": "Onions 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 45000,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦25,000–₦45,000."
+    },
+    {
+      "item": "Semovita 50kg bag",
+      "aliases": [
+        "semovita 50kg",
+        "50kg semovita"
+      ],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 38000,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦38,000–₦55,000."
+    },
+    {
+      "item": "Semovita 50kg bag",
+      "aliases": [],
+      "unit": "50kg bag",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 55000,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦38,000–₦55,000."
+    },
+    {
+      "item": "Crayfish per kg",
+      "aliases": [
+        "crayfish 1kg",
+        "crayfish kg",
+        "1kg crayfish",
+        "kg of crayfish"
+      ],
+      "unit": "1kg",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 4500,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦4,500–₦7,500."
+    },
+    {
+      "item": "Crayfish per kg",
+      "aliases": [],
+      "unit": "1kg",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 7500,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦4,500–₦7,500."
+    },
+    {
+      "item": "Palm oil per litre",
+      "aliases": [
+        "palm oil litre",
+        "palm oil 1l",
+        "1 litre palm oil",
+        "litre of palm oil"
+      ],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 1400,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦1,400–₦2,600."
+    },
+    {
+      "item": "Palm oil per litre",
+      "aliases": [],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 2600,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦1,400–₦2,600."
+    },
+    {
+      "item": "Groundnut oil per litre",
+      "aliases": [
+        "groundnut oil litre",
+        "groundnut oil 1l",
+        "litre of groundnut oil"
+      ],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 1800,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦1,800–₦2,800."
+    },
+    {
+      "item": "Groundnut oil per litre",
+      "aliases": [],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 2800,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦1,800–₦2,800."
+    },
+    {
+      "item": "Vegetable oil per litre",
+      "aliases": [
+        "vegetable oil litre",
+        "vegetable oil 1l",
+        "litre of vegetable oil"
+      ],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 1400,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦1,400–₦2,200."
+    },
+    {
+      "item": "Vegetable oil per litre",
+      "aliases": [],
+      "unit": "1 litre",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 2200,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦1,400–₦2,200."
+    },
+    {
+      "item": "Eggs crate",
+      "aliases": [
+        "crate of eggs",
+        "egg crate",
+        "eggs crate",
+        "crate of egg"
+      ],
+      "unit": "crate of 30",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 5500,
+      "observedOn": "2026-12-01",
+      "note": "Medium eggs. December 2026 tracker."
+    },
+    {
+      "item": "Eggs crate",
+      "aliases": [],
+      "unit": "crate of 30",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 4500,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦4,500–₦6,500."
+    },
+    {
+      "item": "Eggs crate",
+      "aliases": [],
+      "unit": "crate of 30",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 6500,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦4,500–₦6,500."
+    },
+    {
+      "item": "Yam tuber",
+      "aliases": [
+        "tuber of yam",
+        "yam",
+        "medium yam",
+        "yam tuber medium"
+      ],
+      "unit": "1 medium tuber",
+      "source": "Lagos State Ministry of Agriculture price tracker",
+      "url": "https://lagosagric.com/price-tracker/",
+      "area": "Lagos",
+      "priceNaira": 3000,
+      "observedOn": "2026-12-01",
+      "note": "Medium yam. December 2026 tracker."
+    },
+    {
+      "item": "Yam tuber",
+      "aliases": [],
+      "unit": "1 medium tuber",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 1800,
+      "observedOn": "2026-12-15",
+      "note": "Low end of the published range ₦1,800–₦4,000."
+    },
+    {
+      "item": "Yam tuber",
+      "aliases": [],
+      "unit": "1 medium tuber",
+      "source": "Current Affairs Nigeria national averages",
+      "url": "https://currentaffairs.com.ng/prices/",
+      "area": "Nigeria",
+      "priceNaira": 4000,
+      "observedOn": "2026-12-15",
+      "note": "High end of the published range ₦1,800–₦4,000."
+    },
+    {
+      "item": "iPhone 13 Pro",
+      "aliases": [
+        "iphone 13pro",
+        "apple iphone 13 pro"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 480000,
+      "observedOn": "2026-12-15",
+      "note": "256GB, used. Jiji shows no listing date; read on 15 Dec 2026."
+    },
+    {
+      "item": "iPhone 13 Pro",
+      "aliases": [],
+      "unit": "used",
+      "source": "Jiji (via Greenlearners Gadgets)",
+      "url": "https://greenlearnersgadgets.com/gadget-prices/apple-iphone-13-pro/",
+      "area": "Nigeria",
+      "priceNaira": 420000,
+      "observedOn": "2026-12-13",
+      "note": "UK-used 128GB Jiji ad, as reported by Greenlearners Gadgets on 13 Dec 2026."
+    },
+    {
+      "item": "iPhone 13 Pro",
+      "aliases": [],
+      "unit": "used",
+      "source": "Ogabassey (via Greenlearners Gadgets)",
+      "url": "https://greenlearnersgadgets.com/gadget-prices/apple-iphone-13-pro/",
+      "area": "Nigeria",
+      "priceNaira": 537600,
+      "observedOn": "2026-12-13",
+      "note": "Used, at Ogabassey, as reported by Greenlearners Gadgets on 13 Dec 2026."
+    },
+    {
+      "item": "iPhone 13 Pro",
+      "aliases": [],
+      "unit": "used",
+      "source": "Slot (via Greenlearners Gadgets)",
+      "url": "https://greenlearnersgadgets.com/gadget-prices/apple-iphone-13-pro/",
+      "area": "Nigeria",
+      "priceNaira": 562900,
+      "observedOn": "2026-12-13",
+      "note": "Pre-owned 128GB at Slot, as reported by Greenlearners Gadgets on 13 Dec 2026."
+    },
+    {
+      "item": "iPhone 14 Pro",
+      "aliases": [
+        "apple iphone 14 pro"
+      ],
+      "unit": "used or new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 580000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 14 Pro",
+      "aliases": [],
+      "unit": "used or new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 550000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, brand new."
+    },
+    {
+      "item": "iPhone 14 Pro Max",
+      "aliases": [
+        "apple iphone 14 pro max"
+      ],
+      "unit": "used or new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 650000,
+      "observedOn": "2026-12-15",
+      "note": "512GB, used."
+    },
+    {
+      "item": "iPhone 14 Pro Max",
+      "aliases": [],
+      "unit": "used or new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 900000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, brand new."
+    },
+    {
+      "item": "iPhone 14 Pro Max",
+      "aliases": [],
+      "unit": "used or new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 1100000,
+      "observedOn": "2026-12-15",
+      "note": "512GB, used."
+    },
+    {
+      "item": "iPhone 12 Pro",
+      "aliases": [
+        "apple iphone 12 pro"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 450000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 12 Pro",
+      "aliases": [],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 390000,
+      "observedOn": "2026-12-15",
+      "note": "256GB, used."
+    },
+    {
+      "item": "iPhone 12 Pro",
+      "aliases": [],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 600000,
+      "observedOn": "2026-12-15",
+      "note": "256GB, used."
+    },
+    {
+      "item": "iPhone 11",
+      "aliases": [
+        "apple iphone 11"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 200000,
+      "observedOn": "2026-12-15",
+      "note": "64GB, used."
+    },
+    {
+      "item": "iPhone XR",
+      "aliases": [
+        "apple iphone xr"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Ogoja (Cross River)",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Cross River",
+      "priceNaira": 160000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 15 Pro",
+      "aliases": [
+        "apple iphone 15 pro"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 1000000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 16",
+      "aliases": [
+        "apple iphone 16"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 770000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 16 Plus",
+      "aliases": [
+        "apple iphone 16 plus"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 950000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "iPhone 17 Pro",
+      "aliases": [
+        "apple iphone 17 pro"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 1300000,
+      "observedOn": "2026-12-15",
+      "note": "256GB, used."
+    },
+    {
+      "item": "Samsung Galaxy S21",
+      "aliases": [
+        "galaxy s21",
+        "samsung s21",
+        "samsung galaxy s21 5g"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 180000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "Samsung Galaxy S22",
+      "aliases": [
+        "galaxy s22",
+        "samsung s22",
+        "samsung galaxy s22 5g"
+      ],
+      "unit": "used",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 400000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, used."
+    },
+    {
+      "item": "Samsung Galaxy A07",
+      "aliases": [
+        "galaxy a07",
+        "samsung a07"
+      ],
+      "unit": "new",
+      "source": "Jiji listing, Calabar",
+      "url": "https://jiji.ng/cross-river/mobile-phones",
+      "area": "Calabar",
+      "priceNaira": 190000,
+      "observedOn": "2026-12-15",
+      "note": "128GB, brand new."
+    }
+  ]
 }

@@ -20,7 +20,7 @@ import type { ShieldInput, ShieldResult, Signal } from "./types";
  *  2. Scan the text with the fixed scam patterns (always runs).
  *  3. Let the AI find tactics the patterns missed, fenced to words really in the chat.
  *  4. Look up the payout account: the community registry, then the bank's name for it.
- *  5. Compare the quoted price with the Calabar Fair Price Index.
+ *  5. Compare the quoted price with the Fair Price Index (published, dated prices; see data/calabar-prices.json).
  *  6. Decide the verdict in code from all the signals.
  * A failing helper never fails the check: it is marked as not checked, and the page says so.
  */
