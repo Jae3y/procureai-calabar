@@ -1,25 +1,44 @@
-# ProcureAI Shield: check a vendor before you pay
+# ProcureAI: buy from vendors you don't know, safely
 
 **DEC TCC Hackathon 2026 · Calabar Tech Community · "Solve Local Problems with Global Solutions"**
 
-**Try it: [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)** (free, no sign-up)
+**Try it: [procureai-calabar.vercel.app](https://procureai-calabar.vercel.app)** · new in this sprint:
+**[ProcureAI Shield, the free scam check](https://procureai-calabar.vercel.app/shield)** (no sign-up)
 
 Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
 
-[The problem](#the-calabar-problem) · [What it does](#what-shield-does) · [60-second tour](#60-second-tour) ·
+[The problem](#the-problem) · [ProcureAI](#procureai-the-product) · [Shield](#shield-built-in-this-sprint) · [Tour](#60-second-tour) ·
 [Accuracy](#how-accurate-it-is) · [Architecture](#architecture) · [Built in the sprint](#built-during-the-sprint-14-16-dec-2026) ·
 [Run it](#run-it-locally) · [Tests](#tests) · [AI tools](#ai-tools-used) · [Going live](#what-going-live-needs)
 
 ---
 
-## The Calabar problem
+## The problem
+
+I needed a laptop, and the right one was with a vendor in Abuja. I was in Calabar. I sent him over ₦500,000, everything I had.
+His replies slowed to hours, then days, then my messages stopped going through. I got the laptop only because my brother
+lives in Abuja and tracked the shop down. Most people don't have a brother in Abuja.
 
 In Calabar, as across Nigeria, buying from someone you met online often goes the same way: a chat, "send full payment
-first", a transfer, then silence. The vendor wants everything up front, gives an account in someone else's name, rushes
-you ("two other customers are asking"), refuses inspection, and sometimes asks for your OTP. By the time a buyer sees the
-pattern, the money is gone.
+first", a transfer, then silence. There is no easy way to check the vendor, and nothing holds the money until the goods come.
 
-## What Shield does
+## ProcureAI, the product
+
+ProcureAI takes a purchase from a sentence to a delivery:
+
+1. **Ask.** Type what you need in one sentence: the item, the quantity, the budget and the date.
+2. **Compare.** It asks vendors, reads their replies in any format, and lines up price, deposit and delivery date.
+3. **Check.** The business registration and the owner of the payout account are checked. A vendor who fails can't be paid.
+4. **Pay safely.** The money is held. The vendor gets a first part to start, and the rest after delivery is confirmed.
+5. **Prove it.** Every purchase ends in a record showing every naira in and out.
+
+This part existed before the sprint. Payments run in the provider's test mode, so no real money moves.
+[Try a test purchase](https://procureai-calabar.vercel.app/demo).
+
+## Shield, built in this sprint
+
+ProcureAI protects people who buy inside it. Most people still buy from strangers in a chat. **ProcureAI Shield** is the new part
+that protects them too: check the vendor first, wherever you met them.
 
 Paste the vendor's chat, upload a screenshot of it, or add a voice note. Shield answers in a few seconds with one of four
 verdicts: **High risk**, **Be careful**, **No red flags found** or **Not enough to judge**. It never says a vendor is "safe".
@@ -163,9 +182,8 @@ sprint. `git log pre-sprint..HEAD` lists the commits, and `git diff pre-sprint..
 
 ## Existing before the sprint
 
-**ProcureAI** is the escrow product Shield leads into: a buyer asks for what they want in one sentence, ProcureAI checks
-vendors with the payment provider, holds the money, and pays the vendor in two stages as the goods arrive. It was built
-before the sprint and is not submitted for judging. Shield reuses its Next.js app shell, accounts and admin, the `route()`
+The rest of **ProcureAI**: requests, vendor quotes, vendor checks, held payments in two stages, delivery codes, disputes and the
+purchase record. It was built before the sprint and is here because Shield is part of it. Shield reuses its Next.js app shell, accounts and admin, the `route()`
 HTTP wrapper (validation, rate limits, cross-site checks), the AI provider chain, the payment-provider adapters and the
 name-matching helper. Background: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEMO.md](docs/DEMO.md).
 
@@ -222,6 +240,7 @@ See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
 
 ## What going live needs
 
+- **Payments:** buying runs in the payment provider's test mode. Real purchases need its live approval.
 - **Bank lookups:** the bank check works today. The demo runs on the payment provider's test mode, which allows 3 lookups of real
   accounts a day (the test account has no limit). Live keys remove that. When the bank can't be asked, Shield says so.
 - **USSD:** the menu runs on the website and behind a network callback. A public short code has to be bought from the networks.
@@ -233,8 +252,8 @@ See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
 
 Nothing in Shield is tied to one city. The tricks, English and Pidgin are the same across Nigeria, the bank check covers Nigerian
 banks, and prices carry the place they came from, so a new state is new data, not new code. Buyers use it free. Marketplaces,
-banks and delivery companies can add the same check through the API. It leads into ProcureAI, which is designed to hold a buyer's
-money until the goods arrive.
+banks and delivery companies can add the same check through the API. It leads into the rest of ProcureAI, which is designed to hold
+a buyer's money until the goods arrive.
 
 ## What is next
 
