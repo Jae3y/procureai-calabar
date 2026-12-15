@@ -28,10 +28,11 @@ const BANKS = `CON Which bank?\n${USSD_BANKS.map((b) => `${b.key}. ${b.label}`).
 const TIPS =
   "END Before you pay a vendor:\n- Never share OTP or PIN\n- Pay only into the business's own account\n- Avoid full payment upfront\n- Check them free: procureai.com.ng/shield";
 
-const nuban = (s: string | undefined) => (s ?? "").replace(/\D/g, "");
+/** The digits of a typed account number, or "" when it holds anything but digits, spaces and hyphens. */
+const nuban = (s: string | undefined) => (/^[\d\s-]*$/.test(s ?? "") ? (s ?? "").replace(/\D/g, "") : "");
 
 export function ussdStep(text: string): UssdStep {
-  const parts = text === "" ? [] : text.split("*");
+  const parts = text === "" ? [] : text.split("*").map((x) => x.trim());
   const [choice, acct, bank] = parts;
   if (parts.length === 0) return { kind: "screen", text: MAIN };
   if (choice === "3") return { kind: "screen", text: TIPS };
