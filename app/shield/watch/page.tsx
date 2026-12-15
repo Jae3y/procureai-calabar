@@ -33,7 +33,7 @@ export default async function ScamWatchPage() {
         <p className="eyebrow">ProcureAI Shield</p>
         <h1 className="shield-h2" style={{ fontSize: "clamp(28px, 4vw, 40px)" }}>Scam watch</h1>
         <p className="note">
-          The tricks Shield finds in real checks, and the accounts buyers have reported. Reports are unconfirmed until reviewed, and
+          The tricks Shield finds in recent checks, and the accounts buyers have reported. Reports are unconfirmed until reviewed, and
           account numbers and names are always masked.
         </p>
         {data === null ? (

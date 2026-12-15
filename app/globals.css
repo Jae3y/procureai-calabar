@@ -722,7 +722,7 @@ table.blog-table { display: block; border-collapse: collapse; }
 .shield-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .shield-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 28px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface); }
 .shield-textarea { height: auto; min-height: 180px; padding: 14px; line-height: 1.5; resize: vertical; }
-.shield-form .field { min-width: 0; }
+.shield-form .field { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .shield-file { font: 400 15px/1.4 var(--font-body); min-height: 44px; max-width: 100%; }
 .shield-more summary { cursor: pointer; font: 500 16px/1.4 var(--font-body); min-height: 44px; display: flex; align-items: center; }
 .shield-error { margin: 0; color: var(--red); font: 500 16px/1.4 var(--font-body); }
