@@ -10,13 +10,16 @@ const post = (body: unknown, ip: string) =>
   });
 
 describe("public Shield API against the test database", () => {
-  it("checks a chat end to end, saves the check as channel api, and never echoes the chat", async () => {
+  it("checks a chat end to end, saves the check as channel api, and never returns the full chat text", async () => {
     const res = await POST(post({ chatText: "Please send the full amount first before I ship. Only one left, hurry, pay now now." }, "10.1.0.1"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.result.signals.map((s: { id: string }) => s.id)).toContain("full_payment_upfront");
     expect(["high_risk", "caution"]).toContain(body.result.level);
-    expect(JSON.stringify(body)).not.toContain("send the full amount first");
+    // Only the few triggering words come back as `evidence`; the chat itself is never returned.
+    const chat = "Please send the full amount first before I ship. Only one left, hurry, pay now now.";
+    expect(JSON.stringify(body)).not.toContain(chat);
+    expect(body.result.readText).toBeUndefined();
     const saved = await db().shieldCheck.findMany();
     expect(saved).toHaveLength(1);
     expect(saved[0]?.channel).toBe("api");
