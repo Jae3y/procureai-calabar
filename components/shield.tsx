@@ -6,15 +6,18 @@ import { shrinkPhoto } from "./evidence";
 import { BankPicker } from "./vendor-join";
 import type { ShieldResult, Signal, VerdictLevel } from "@/lib/shield/types";
 
-/** Example chats for people who want to see Shield work before pasting their own. Invented, and labelled as examples. */
+/**
+ * Example chats for people who want to see Shield work before pasting their own. Invented, and labelled as examples.
+ * They never contain an account number: bank lookups are real, and an invented number can belong to a real person.
+ */
 const EXAMPLES: Array<{ label: string; text: string }> = [
   {
     label: "Phone deal on Instagram",
-    text: "Vendor: Good evening dear, iPhone 13 Pro 256gb UK used is 185k only. Last one remaining, plenty people dey ask.\nBuyer: Can I pay on delivery? I'm at Marian.\nVendor: We don't do pay on delivery o. Pay the full amount first then our dispatch rider bring am same day.\nVendor: My account get small issue, pay into my sister account Opay 8031234561 Blessing Okon",
+    text: "Vendor: Good evening dear, iPhone 13 Pro 256gb UK used is 185k only. Last one remaining, plenty people dey ask.\nBuyer: Can I pay on delivery? I'm at Marian.\nVendor: We don't do pay on delivery o. Pay the full amount first then our dispatch rider bring am same day.\nVendor: My account get small issue, pay into my sister account. Na Opay, Blessing Okon. I go send you the number now.",
   },
   {
     label: "Rice supplier",
-    text: "Vendor: Mama Ruth Foods, Watt Market. 50kg bag of rice na 82k per bag.\nBuyer: I want 5 bags, can you deliver to Ekorinim?\nVendor: Yes. Delivery na 3k. You fit pay when e reach, check the bags first.",
+    text: "Vendor: Mama Ruth Foods, Watt Market. 50kg bag of rice na 62k per bag.\nBuyer: I want 5 bags, can you deliver to Ekorinim?\nVendor: Yes. Delivery na 3k. You fit pay when e reach, check the bags first.",
   },
   {
     label: "Goods 'held at customs'",

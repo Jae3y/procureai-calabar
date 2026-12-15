@@ -280,3 +280,11 @@ describe("Shield info signals", () => {
     expect(decide([danger, info], true).signals.at(-1)?.id).toBe("account_owner_shown");
   });
 });
+
+describe("Example chats", () => {
+  it("never contain an account number, because bank lookups are real", async () => {
+    const src = await import("node:fs").then((fs) => fs.readFileSync("components/shield.tsx", "utf8"));
+    const block = src.slice(src.indexOf("const EXAMPLES"), src.indexOf("];", src.indexOf("const EXAMPLES")));
+    expect(block).not.toMatch(/\d{10}/);
+  });
+});
