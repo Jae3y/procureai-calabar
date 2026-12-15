@@ -66,9 +66,10 @@ export async function GET(req: Request): Promise<Response> {
   }
 
   out.latencyMs = Math.round(performance.now() - started);
+  const version = (process.env.VERCEL_GIT_COMMIT_SHA ?? "").slice(0, 7) || "dev";
   const body = admin
-    ? { status: ok ? "ok" : "down", ...out }
-    : { status: ok ? "ok" : "down", db: { ok: (out.db as { ok: boolean }).ok }, kora: { ok: Boolean((out.kora as { ok?: boolean } | undefined)?.ok) } };
+    ? { status: ok ? "ok" : "down", version, ...out }
+    : { status: ok ? "ok" : "down", version, db: { ok: (out.db as { ok: boolean }).ok }, kora: { ok: Boolean((out.kora as { ok?: boolean } | undefined)?.ok) } };
   return json(body, ok ? 200 : 503);
 }
 

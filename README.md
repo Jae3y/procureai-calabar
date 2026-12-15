@@ -2,264 +2,168 @@
 
 **DEC TCC Hackathon 2026 · Calabar Tech Community · "Solve Local Problems with Global Solutions"**
 
-**Live demo → [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)** ·
-**WhatsApp:** send *join twilio-trial* to **+1 737 250 8034** (Twilio sandbox), then send a vendor's chat ·
-**USSD:** dial **\*384\*7426#** in the [Africa's Talking simulator](https://simulator.africastalking.com) (sandbox)
+**Live: [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)**
 
-Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES, Business Name BN 9976366
+Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
 
 ---
 
-## The local problem
+## The Calabar problem
 
-In Calabar, as across Nigeria, buying from someone you met on WhatsApp or Instagram usually goes: chat, "send full
-payment first", transfer, silence. The scam is the same every time. The vendor asks for everything up front, sends an
-account in someone else's name, rushes you ("two other customers are asking"), refuses inspection, and sometimes asks
-for your OTP. By the time a buyer recognises the pattern, the money is gone.
+In Calabar, as across Nigeria, buying from someone you met on WhatsApp or Instagram often goes the same way: a chat,
+"send full payment first", a transfer, then silence. The pattern is familiar. The vendor wants everything up front, gives
+an account in someone else's name, rushes you ("two other customers are asking"), refuses inspection, and sometimes asks
+for your OTP. By the time a buyer sees the pattern, the money is gone.
 
 ## What Shield does
 
-Paste the vendor's chat, upload a **screenshot** of it, or record a **voice note**. Shield returns a verdict in seconds:
-**High risk**, **Be careful**, **No red flags found**, or **Not enough to judge**. Every reason it gives is backed by
-evidence you can check.
+Paste the vendor's chat, upload a screenshot of it, or record a voice note. Shield returns one of four verdicts:
+**High risk**, **Be careful**, **No red flags found** or **Not enough to judge**. Every reason comes with the evidence behind
+it. Shield never says a vendor is "safe": the best answer is "No red flags found".
 
 | Check | How |
 |---|---|
-| Scam tactics in the chat | Rules in English **and Nigerian Pidgin** ("pay full money first", "abeg do quick", "we no get physical shop"), plus an AI reader for messy chats |
-| Who really owns the account | A live bank lookup (Paystack account resolve) compared with the vendor's name. "Pay to my brother's account" is flagged |
-| Has this account scammed anyone? | A community scam registry. Reports are counted once per person, and the owner reviews them before they count as confirmed |
-| Is the price believable? | A Fair Price Index of 52 published, dated prices for 26 items, each linked to its source: Jiji phone listings in Calabar, the Lagos State price tracker and national averages for food. It says "Calabar market price" only when every price behind it is from Calabar. Far below market is a classic bait |
+| Scam tactics in the chat | Fixed rules in English and Nigerian Pidgin ("pay full money first", "abeg do quick"), plus an AI reader for messy chats |
+| Who owns the account | A live bank lookup compared with the vendor's name. "Pay to my brother's account" is flagged |
+| Has the account been reported? | A community scam registry. Each person's report counts once per account, and the owner reviews reports before they count as confirmed |
+| Is the price believable? | The Fair Price Index (below). A price far under the market is a classic bait |
 
-It works where people actually are:
+### Fair Price Index
 
-- **Web**: [/shield](https://procureai-calabar.vercel.app/shield), with a shareable verdict page you can forward to a friend or family group.
-- **WhatsApp bot**: forward the chat, a screenshot, or a voice note; the verdict comes back in the same chat.
-  `report 0123456789 what happened` files a scam report.
-- **USSD (\*384\*7426#)**: no data or smartphone needed. Check an account number or report a scam from any phone.
+`data/calabar-prices.json` holds **52 published, dated prices for 26 items**. Each price is copied from a source that is
+linked on the price itself (Jiji phone listings in Calabar, the Lagos State Ministry of Agriculture price tracker, and
+national averages for food), with the date it was observed. Shield says "Calabar market price" only when every price behind
+a comparison is from Calabar; otherwise it says which area the prices come from. Items match exactly, so a warning is never
+borrowed from a different item. The index is small and was researched online on 15 December 2026. It has no prices recorded
+in person yet, and it is not a market survey.
 
-The safe alternative is built in: a buyer who still wants to buy is pointed to ProcureAI, where the money is held
-until the goods arrive (the escrow product below, built before the sprint).
-
-## Built during the sprint (Dec 14–16, 2026)
-
-Everything before the git tag **`pre-sprint`** (commit `1d82209`, Mon 14 Dec 13:37 WAT, before kickoff) is earlier work.
-**Everything after it was built during the sprint**, and the full diff is one command away:
-
-```bash
-git diff pre-sprint..HEAD --stat     # 31 files, ~2,500 lines: all of Shield
-git log pre-sprint..HEAD             # the sprint commits, timestamped
-```
-
-| Built in the sprint | Where |
-|---|---|
-| Scam-check engine: Pidgin and English patterns, fenced AI reader, verdict in code | `lib/shield/{patterns,ai,verdict,check}.ts` |
-| Screenshot reading (vision model) and voice-note transcription (Whisper) | `lib/ai/media.ts` |
-| Bank-account owner check, with a daily lookup budget and cache | `lib/shield/check.ts` |
-| Community scam registry with owner review | `lib/shield/registry.ts`, `/admin/shield` |
-| Fair Price Index (researched, sourced prices) | `lib/shield/prices.ts`, `data/calabar-prices.json` |
-| Web page, shareable verdicts, report form | `app/shield/`, `components/shield.tsx` |
-| WhatsApp bot (Twilio, signature-verified) | `app/api/shield/whatsapp`, `lib/shield/whatsapp.ts` |
-| USSD menu (Africa's Talking) | `app/api/shield/ussd`, `lib/shield/ussd.ts` |
-| Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
-| 34 unit tests + 11 integration tests against real Postgres | `tests/unit/shield.test.ts`, `tests/integration/shield.test.ts` |
-
-Reused from before the sprint (not scored): the Next.js app shell, auth and admin, the HTTP `route()` wrapper (validation,
-rate limits, cross-site checks), the AI provider chain, payment-provider adapters and the name-matching helper.
-
-## How it's built
+## Architecture
 
 ```mermaid
 flowchart LR
-  W[Web /shield] --> C
-  WA[WhatsApp via Twilio<br/>signature checked] --> C
-  U[USSD via Africa's Talking<br/>secret checked] --> C
-  C[checkVendor] --> M[Read media<br/>vision model · Whisper]
-  C --> P[Pattern rules<br/>English + Pidgin]
-  C --> A[AI reader<br/>fenced]
-  C --> B[Bank lookup<br/>who owns the account]
-  C --> R[(Scam registry<br/>Postgres)]
-  C --> X[Price index]
-  P & A & B & R & X --> V[Verdict<br/>decided in code]
-  V --> S[(ShieldCheck: verdict only,<br/>never the chat)]
+  Web["Web page /shield"] --> API["POST /api/shield/check<br/>validate, size limit, rate limit"]
+  Pub["Public API /api/v1/shield/check"] --> Check
+  USSD["USSD handler<br/>secret in callback URL"] --> Check
+  API --> Check["checkVendor"]
+  Check --> Media["Read screenshot or voice note<br/>vision model, Whisper"]
+  Check --> Rules["Pattern rules<br/>English and Pidgin"]
+  Check --> AI["AI reader<br/>extracts facts only"]
+  Check --> Bank["Bank lookup<br/>who owns the account"]
+  Check --> Reg[("Scam registry<br/>Postgres")]
+  Check --> Price["Fair Price Index"]
+  Rules & AI & Bank & Reg & Price --> Verdict["Verdict decided in code<br/>fixed points per signal"]
+  Verdict --> Store[("ShieldCheck row<br/>verdict and signal titles, never the chat")]
+  Verdict --> Share["Shareable verdict /shield/r/id"]
 ```
 
-Design choices that matter:
+### The AI is fenced: it extracts facts, code decides the verdict
 
-- **The AI is fenced.** The model only *finds* things. Every tactic it reports must quote words that really appear in the chat,
-  every price must appear in the text, and the verdict is decided by plain code with fixed points. If the AI is down,
-  the rules still work. The model never calls a vendor "safe"; the best verdict is "No red flags found".
-- **Privacy by default.** Chats are never stored: only the verdict and signal titles. Phone numbers, account numbers and
-  emails are removed from chat text before it reaches an AI model (account numbers are found by code, not AI). A screenshot
-  is sent to the vision model as an image. Shared verdict pages show only the level and the reasons, and are not indexed.
-- **Abuse-resistant registry.** One report per person per account (enforced by a unique key), so one angry buyer can't
-  brand a vendor. A report counts as *confirmed* only after the owner reviews it; unconfirmed reports show as a caution.
-- **Rules in the database.** Account numbers must be 10 digits, channels and levels are constrained, and risk scores sit
-  in 0–100, all enforced by Postgres CHECK constraints. Tests try to break them by writing to the tables directly.
-- **Production-ready.** Rate limits per IP and per phone number, a daily budget on bank lookups, signed webhooks,
-  constant-time secret comparison, structured logs (Sentry error monitoring switches on with one env var), CI on every push (typecheck, lint, banned-pattern scan,
-  unit and Postgres integration tests).
+- The model only finds things. Every tactic it reports must quote words that really appear in the chat, and every price it
+  reports must appear in the text. Anything it cannot back with a quote is dropped.
+- The verdict is calculated by plain code (`lib/shield/verdict.ts`) from fixed points per signal. The model never sets,
+  raises or lowers the level.
+- If the AI is down or slow, the rules, the bank lookup and the registry still decide, and the page says which checks did not run.
+
+### Privacy and safety
+
+- Chats are not stored. Shield keeps the verdict and the titles of the signals only.
+- Phone numbers, account numbers and emails are removed from chat text before it reaches an AI model. Account numbers are
+  found by code, not by AI.
+- Shared verdict pages show the level and the reasons only, and are not indexed by search engines.
+- The registry is hard to abuse: one report per person per account (a unique key), and unreviewed reports show as a caution,
+  not as confirmed.
+- Account numbers, channels, levels and risk scores are constrained by Postgres CHECK constraints, and tests write to the
+  tables directly to try to break them.
+
+### Production readiness
+
+- **Error monitoring (Sentry):** server, edge and browser errors are captured when `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` are
+  set, and nothing is sent without them. Events are scrubbed before they leave: no user, cookies, headers or request bodies,
+  and emails, phone numbers and long digit runs (account numbers) are masked in messages, breadcrumbs and extra data
+  (`lib/sentry-options.ts`, `lib/notify/sentry.ts`).
+- **Analytics (PostHog):** optional, set by `NEXT_PUBLIC_POSTHOG_KEY`, and nothing loads or is sent until the visitor accepts
+  the consent banner. Pageviews only: no autocapture, no session replay. Details in [docs/ANALYTICS.md](docs/ANALYTICS.md).
+- **Health:** `GET /api/health` returns `status`, `version` (short commit) and database reachability to anyone, with no
+  secrets. It answers 503 when the database is down.
+- **Limits:** every `/api/shield/*` route has a request-size limit (the check route allows a screenshot and a voice note, the
+  report route 8 KB, webhooks 64 KB), and per-address or per-sender rate limits. API answers carry `nosniff`, no-framing
+  and a locked-down Content-Security-Policy; pages get a per-request nonce CSP from `proxy.ts`.
+- **CI** on every push: typecheck, lint, banned-pattern scan, unit and Postgres integration tests, build.
+
+## Built during the sprint (14-16 Dec 2026)
+
+Everything after the git tag **`pre-sprint`** (commit `1d82209`, 14 Dec 2026 13:37 WAT, before kickoff) was built during the
+sprint. `git log pre-sprint..HEAD` lists the commits, and `git diff pre-sprint..HEAD --stat` the files.
+
+| Feature | Where |
+|---|---|
+| Scam-check engine: English and Pidgin patterns, fenced AI reader, verdict decided in code | `lib/shield/{patterns,ai,verdict,check}.ts` |
+| Screenshot reading and voice-note transcription | `lib/ai/media.ts` |
+| Bank-account owner check with a daily lookup budget and cache | `lib/shield/check.ts` |
+| Community scam registry with owner review | `lib/shield/registry.ts`, `/admin/shield` |
+| Fair Price Index: 52 dated, linked prices, exact item matching | `lib/shield/prices.ts`, `data/calabar-prices.json` |
+| Web page, example chats, scam report form | `app/shield/`, `components/shield.tsx` |
+| Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
+| Scam-watch page `/shield/watch` | branch `claude/scam-watch-239241` |
+| Shareable verdict links `/shield/r/[id]` | branch `claude/share-links-98f404` |
+| Public API `/api/v1/shield/check` and docs at `/shield/api` | branch `claude/shield-api-b4a8e0` |
+| Hardened USSD handler | branch `claude/ussd-check-b81dff` |
+| Production readiness: Sentry scrubbing, consent-gated PostHog, `/api/health` version, request-size limits across `/api/shield/*` | branch `claude/prod-ready-856c8e` |
+
+The four feature branches above are committed and finished; they are merged into the submitted build as the branches land.
+
+## Existing before the sprint
+
+**ProcureAI** is the escrow product Shield leads into: a buyer asks for what they want in one sentence, ProcureAI checks
+vendors with the payment provider, holds the money, and pays the vendor in two stages as the goods arrive. It was built
+before the sprint and is not part of what is submitted for judging. Reused by Shield: the Next.js app shell, accounts and
+admin, the `route()` HTTP wrapper (validation, rate limits, cross-site checks), the AI provider chain, the payment-provider
+adapters and the name-matching helper. Background: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEMO.md](docs/DEMO.md).
+
+## Run it locally
+
+Needs Node 22+ and Docker (for Postgres).
+
+```bash
+npm install
+npm run db:up                  # Postgres in Docker on port 5434
+npx prisma migrate deploy
+npm run dev:offline            # http://localhost:3000/shield
+```
+
+`dev:offline` needs no keys and shows an OFFLINE banner. The pattern rules, registry and verdict work without any AI key.
+Optional environment variables switch on more:
+
+| Variable | Turns on |
+|---|---|
+| `AI_API_KEY` (and `AI_BASE_URL`, `AI_MODEL`) | The AI chat reader and screenshot reading |
+| `AI_BACKUP_API_KEY` | A second AI provider if the first fails |
+| `GROQ_API_KEY` | Voice-note transcription (Whisper) |
+| `PAYSTACK_SECRET_KEY` | The live bank-account owner lookup |
+| `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Error monitoring |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Consent-gated analytics |
+
+Never commit keys. `.env` files are ignored by git.
+
+## Tests
+
+| Suite | Count | Status |
+|---|---|---|
+| Unit (`npm run test:unit`, Vitest) | **378 tests in 35 files**, 37 of them for Shield rules, verdict and prices | All pass (run on 15 Dec 2026) |
+| Integration (`npm run test:integration`, real Postgres) | 320 tests declared in 43 files, 15 of them for the Shield tables and registry | Run in CI against a throwaway Postgres; not re-run for this README |
+| End to end (Playwright) | 2 tests | Not re-run for this README |
+
+Also checked: `npx tsc --noEmit`, ESLint, and `npm run verify:banned` (no TODO/FIXME, empty catch or `any`).
 
 ## AI tools used
 
 | Tool | What for |
 |---|---|
-| **Claude Code** (Anthropic, Claude Opus 5.5) | Pair-programming during the sprint: writing and testing code, CI fixes, deployment setup. Jackson directed the product, scope and decisions |
-| **GPT-6 Luna** via xKiro | Reads messy chats inside Shield (fenced: it extracts, code decides) |
-| **Claude Haiku 5.5** via xKiro | Reads chat screenshots into text |
-| **Gemini 3.8 Flash** | Backup for chat and screenshot reading if the first provider fails |
-| **Whisper large-v3-turbo** via Groq | Transcribes voice notes |
+| **Claude Code** (Anthropic) | Writing, testing and reviewing the code, CI and deployment setup. Jackson set the product, scope and decisions |
+| **Free-tier model APIs** (Gemini Flash by default, an open model on Groq as backup) | Inside Shield: reading messy chats and screenshots. Extraction only, fenced as described above |
+| **Whisper large-v3-turbo on Groq** (free tier) | Transcribing voice notes |
 
-## Try it in 60 seconds
+## What is next
 
-1. Open **[/shield](https://procureai-calabar.vercel.app/shield)** and click one of the example chats, then **Check**.
-2. Try the scam example: *High risk*, with each reason quoted from the chat.
-3. Upload a screenshot of a real vendor chat, or record a voice note.
-4. On WhatsApp: send *join twilio-trial* to +1 737 250 8034, then forward a vendor's message.
-5. In the [Africa's Talking simulator](https://simulator.africastalking.com), dial **\*384\*7426#**.
-
-## Path to real users
-
-Shield is free for buyers, and it is the front door to ProcureAI's escrow: when the verdict is "Be careful", the next
-step is to pay through ProcureAI so the money is held until delivery. Next steps after the hackathon: a dedicated
-WhatsApp Business number instead of the Twilio sandbox, a live USSD code with a telco, adding prices recorded in person at Watt and Marian
-markets to the index, and partnering with Calabar community groups and market associations to collect and
-review scam reports.
-
----
-
-# ProcureAI (built before the sprint)
-
-**Buy from any vendor, safely, with one sentence. The AI chooses; Kora makes the choice safe.**
-
-**Try it live → [procureai.com.ng/buy](https://procureai.com.ng/buy)** (runs on Kora's sandbox, so every naira is test money)
-
-> *"300 branded T-shirts, under ₦1.5m, delivered by 23 October."*
-
-That one sentence is the whole interface. ProcureAI searches its vendor market for the suppliers that sell what was asked,
-reads their messy replies into one comparable table, checks every vendor with Kora, recommends one, takes the payment, holds the money, and pays the vendor only as the
-goods arrive. It ends in a record anyone can verify.
-
-## The problem
-
-Buying from a vendor you don't know yet in Nigeria runs on WhatsApp voice notes, "send half now", and trust. A buyer compares prices that arrive in
-different shapes, pays a stranger up front, and has no proof afterwards. The cheapest quote is often the one that isn't real.
-
-## What happens
-
-| | Step | What the buyer sees |
-|---|---|---|
-| 1 | **Ask** | One sentence. ProcureAI shortlists up to eight vendors that sell that item and asks them all. They reply in their own words, at their own pace (some decline, some never answer); ProcureAI turns "boss good evening, 300 pcs i go do am 3900 per one" into a clean row. Totals are computed in code, never by the model. |
-| 2 | **Check** | Kora confirms each vendor is a registered business **and** that the payout account belongs to that business or one of its directors. A vendor that fails is struck through with Kora's reason, and cannot be approved or paid. |
-| 3 | **Approve** | One click. Kora opens a one-time bank account for this purchase only. |
-| 4 | **Pay** | The buyer transfers from any bank app. ProcureAI re-asks Kora how much actually arrived before crediting a single kobo. Kora caps one account at ₦1,000,000, so a ₦1.26m order is paid as two honest transfers. |
-| 5 | **Hold** | The money sits held. 30% goes to the vendor now, so they can start work. |
-| 6 | **Deliver** | The buyer gets a 6-digit code. The vendor types it on delivery and the remaining 70% is released. If the buyer never hands it over, the vendor proves delivery with a photo, and the 70% is released after 72 hours unless the buyer reports a problem. |
-| 7 | **Record** | A shareable page lists every naira in and out with its Kora reference, and ends on **Left unaccounted: ₦0**. It saves as an image. |
-
-Along the way, buyer and vendor can **message each other** on the order. If something goes wrong, the buyer presses
-**Something's wrong**: payouts freeze, both sides add a note and a photo, and ProcureAI either pays the vendor or refunds
-what is still held through Kora. Vendors **register once** (`/vendors/join`), after which a quote is one message; a
-vendor who hasn't registered can still reply through a one-off link.
-
-## Why Kora is the product, not a plug-in
-
-Take Kora out and ProcureAI stops existing: Kora **gates** the recommendation (identity), **holds** the money (one-time
-bank-transfer accounts) and **releases** it (payouts). Every state change is confirmed against Kora twice, by signed
-webhook and by asking Kora directly.
-
-| Kora capability | Used for |
-|---|---|
-| CAC business verification | Is this vendor a real, active registered company? |
-| Bank account verification | Does the payout account belong to the company or a director? (name matching rule below) |
-| Bank-transfer charges + charge query | The one-time pay-in account, and the truth about what was paid |
-| Payouts + payout query | Stage 1 (30%) and Stage 2 (70%) to the vendor, each with its own reference |
-| Balances and balance history | Pre-flight funds check, and a reconciliation screen that matches Kora's ledger to ours |
-| Webhooks | Signed events, verified over the raw bytes, stored first, processed after |
-| Refunds + refund query | Disputes ruled for the buyer: what is still held goes back through Kora |
-
-## Built to be trusted with money
-
-- **Rules live in the database, not just the code.** Eight invariants are enforced by Postgres triggers and constraints:
-  an order can't be paid without a verified vendor, the ledger can't go out of balance, a payout can't exceed what is held.
-  Tests attack each one by writing straight to the tables to try to break it.
-- **Truthful amounts.** The buyer is credited only from Kora's re-queried figure, never from a webhook body.
-- **Money is exact.** Integer kobo end to end; there is no floating-point money anywhere on the server.
-- **Safe when things go wrong.** Duplicate, out-of-order, forged and missing webhooks; Kora timeouts; unknown payout
-  outcomes; double-clicks and races. Each has a defined behaviour and a test, and all of them can be triggered on
-  demand from the admin page.
-- **The AI is fenced.** A model reads messy text, but every number it returns must appear in the vendor's message, the
-  ranker never sees vendor free text, and a deterministic parser takes over if the model is down.
-- **Nothing is silently simulated.** Any simulated path shows a visible badge.
-
-**299 automated tests** (unit, integration against a real Postgres, and Playwright end to end), plus a suite that runs the
-full purchase against the real Kora sandbox.
-
-## Real purchases and the demo
-
-ProcureAI runs both side by side, and they never touch.
-
-- **Signed in** ([/signup](https://procureai.com.ng/signup)): a real purchase. It goes only to vendors who registered
-  themselves, and the buyer can add vendors they already know by name and phone; ProcureAI gives them a WhatsApp
-  link to send. Nobody is invented: if no registered vendor sells something, the page says so.
-- **Not signed in**: the demo. Scripted vendors reply, and nothing reaches a real vendor.
-- **Vendors** register at [/vendors/join](https://procureai.com.ng/vendors/join), sign in, see buyers' requests and
-  their orders at `/vendor`, and change their details with their password. Kora still checks them on every purchase.
-- **Accounts**: email and password (scrypt), rate-limited sign-in, emailed reset links, a password change ends every
-  other session. Notifications are written in the same transaction as the event and emailed later by the background
-  tick. Everyone can download their data or ask for their account to be deleted.
-- **Legal pages** at /terms, /privacy and /refunds are drafts until a lawyer has reviewed them, and say so.
-
-`npm run golive:check` lists what still stands between a deployment and real money.
-
-## See it in 90 seconds
-
-1. Open **[/buy](https://procureai.com.ng/buy)**, type anything you'd buy, press Continue, then **Ask vendors**. Replies arrive one by one.
-2. **Check vendors with Kora.** One is struck through. The cheapest vendor isn't a registered business.
-3. **Approve**, then use the sandbox strip to make the transfer(s).
-4. **Open tracker**, then **Open vendor's phone**, and type the buyer's 6-digit code.
-5. **Open record.** Every reference, and ₦0 unaccounted.
-
-The click-by-click script, with every failure state you can trigger on demand, is in [docs/DEMO.md](docs/DEMO.md).
-
-## How it's built
-
-Next.js (App Router, TypeScript strict) · Postgres + Prisma · Zod on every boundary · server-sent events for live
-screens · deployed on Vercel. One module, `lib/kora/`, is the only code that talks to Kora.
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the state machine, the webhook path and the concurrency rules.
-
-## Run it yourself
-
-Needs Node 20+ and Docker. No keys required: the offline mode replays Kora's documented responses and shows a
-red **OFFLINE** banner on every page.
-
-```bash
-npm install
-npm run db:up                         # Postgres in Docker
-npx prisma migrate deploy
-npm run dev:offline                   # http://localhost:3000/demo
-npm test                              # unit + integration tests
-```
-
-Optional: `RESEND_API_KEY` (and `EMAIL_FROM`) turns on email for password resets and notifications. Without it,
-notifications stay in the app and the reset screen says to contact support.
-`EMAIL_REPLY_TO` (optional) is sent as the Reply-To on every email, so replies reach a mailbox someone reads instead of the sending address.
-
-## Analytics and error monitoring
-
-PostHog (pageviews and the sign-up → request → order → payment funnel) and Sentry (errors) are optional and consent-gated; both are inert until `NEXT_PUBLIC_POSTHOG_KEY` / `NEXT_PUBLIC_SENTRY_DSN` are set. Variables, events and privacy rules: [docs/ANALYTICS.md](docs/ANALYTICS.md).
-
-## Blog
-
-Posts are markdown files in `content/blog/<slug>.md` with this front matter (title and date are required; the body has no H1):
-
-```
----
-title: "How to pay a vendor safely in Nigeria"
-description: "Under 160 characters, used as the meta description."
-date: 2026-12-05
-keyword: "pay vendor safely"
-author: "Jackson"
----
-```
-
-A `## Frequently asked questions` section with `### question` headings also becomes FAQ structured data. `npm run check:blog` validates every post and runs before each build.
+Add prices recorded in person at Watt and Marian markets to the index, and work with Calabar community groups and market
+associations to collect and review scam reports.

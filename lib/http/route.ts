@@ -6,6 +6,7 @@ import { DomainError } from "@/lib/domain/errors";
 import { EnvError } from "@/lib/env";
 import { isKoraError } from "@/lib/kora/errors";
 import { currentCorrelationId, log, withLogContext } from "@/lib/log";
+import { readTextLimited } from "./body";
 import { errorReply, jsonText, withIdempotency } from "./idempotency";
 import { rateLimit } from "./rate-limit";
 import { sha256Hex } from "@/lib/crypto";
@@ -25,6 +26,8 @@ export type RouteOptions<I, P> = {
   input?: z.ZodType<I>;
   /** Honour the Idempotency-Key header (mutating routes). */
   idempotent?: boolean;
+  /** Refuse bodies larger than this many bytes with 413 (unset: no check beyond the platform's own). */
+  maxBodyBytes?: number;
   limits?: (args: { params: P; ip: string; input: I }) => Array<{ key: string; limit: number; windowSeconds: number }>;
 };
 
@@ -71,7 +74,7 @@ export function route<I = undefined, P extends Record<string, string> = Record<s
         let raw = "";
         let input = undefined as I;
         if (opts.input) {
-          raw = req.method === "GET" ? "" : await req.text();
+          raw = req.method === "GET" ? "" : opts.maxBodyBytes ? await readTextLimited(req, opts.maxBodyBytes) : await req.text();
           let parsedBody: unknown = {};
           if (raw.trim()) {
             try {

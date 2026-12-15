@@ -1,8 +1,11 @@
 import { reporterKeyForPhone } from "@/lib/crypto";
 import { DomainError } from "@/lib/domain/errors";
 import { env } from "@/lib/env";
+import { MAX_WEBHOOK_BYTES, readTextLimited, tooLargeResponse } from "@/lib/http/body";
+import { runAfterResponse } from "@/lib/http/after";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { log } from "@/lib/log";
+import { reportError } from "@/lib/notify/sentry";
 import { answerWhatsApp, type IncomingWhatsApp } from "@/lib/shield/answer";
 import { fetchTwilioMedia, verifyTwilio, whatsappEnabled } from "@/lib/shield/whatsapp";
 
@@ -30,7 +33,13 @@ function twiml(message?: string): Response {
  */
 export async function POST(req: Request): Promise<Response> {
   if (!whatsappEnabled()) return new Response("WhatsApp is not set up", { status: 503 });
-  const raw = await req.text();
+  let raw: string;
+  try {
+    raw = await readTextLimited(req, MAX_WEBHOOK_BYTES);
+  } catch (err) {
+    if (err instanceof DomainError) return tooLargeResponse();
+    throw err;
+  }
   const params = Object.fromEntries(new URLSearchParams(raw));
   // Twilio signs the public URL it called. Behind Vercel, rebuild it from APP_BASE_URL rather than the internal host.
   const url = `${env().APP_BASE_URL.replace(/\/+$/, "")}/api/shield/whatsapp`;
@@ -58,6 +67,7 @@ export async function POST(req: Request): Promise<Response> {
     const text = await Promise.race([
       reply(body, params, deadline).catch((err: unknown) => {
         log.error({ err: String(err) }, "shield: WhatsApp check failed");
+        if (!(err instanceof DomainError)) runAfterResponse("shield-wa-report", () => reportError(err, { where: "route:shield.whatsapp" }));
         return err instanceof DomainError ? err.userMessage : "Sorry, Shield couldn't finish that check. Try again in a minute.";
       }),
       late,
