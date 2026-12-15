@@ -196,6 +196,10 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
       </section>
 
       <div ref={resultRef}>{result ? <ShieldVerdict result={result} /> : null}</div>
+
+      <p className="note">
+        <Link href="/shield/watch">Scam watch: see what buyers have reported</Link>
+      </p>
     </div>
   );
 }
