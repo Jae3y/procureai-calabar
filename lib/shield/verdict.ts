@@ -6,7 +6,7 @@ import type { Signal, SignalId, Verdict, VerdictLevel } from "./types";
  * is not proof.
  */
 
-const POINTS: Record<Signal["level"], number> = { danger: 35, warning: 12, good: -8 };
+const POINTS: Record<Signal["level"], number> = { danger: 35, warning: 12, good: -8, info: 0 };
 
 const ADVICE: Partial<Record<SignalId, string>> = {
   asks_for_otp_or_pin: "Stop the conversation. Never share an OTP, PIN, BVN or card details with anyone.",
@@ -31,7 +31,7 @@ const HEADLINES: Record<VerdictLevel, string> = {
   not_enough_info: "Not enough to go on yet",
 };
 
-const ORDER: Record<Signal["level"], number> = { danger: 0, warning: 1, good: 2 };
+const ORDER: Record<Signal["level"], number> = { danger: 0, warning: 1, good: 2, info: 3 };
 
 export function decide(signals: Signal[], enoughToJudge: boolean): Verdict {
   const sorted = [...signals].sort((a, b) => ORDER[a.level] - ORDER[b.level]);

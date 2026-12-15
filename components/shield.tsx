@@ -33,6 +33,7 @@ const SIGNAL_MARK: Record<Signal["level"], { mark: string; color: string }> = {
   danger: { mark: "✕", color: "var(--red)" },
   warning: { mark: "!", color: "var(--amber-ink)" },
   good: { mark: "✓", color: "var(--green)" },
+  info: { mark: "i", color: "var(--muted)" },
 };
 
 const SOURCE_LABEL: Record<Signal["source"], string> = {

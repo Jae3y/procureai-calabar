@@ -53,7 +53,7 @@ const SHORT = { high_risk: "HIGH RISK. Don't pay.", caution: "CAUTION. Warning s
 export function ussdVerdict(r: ShieldResult): string {
   const lines: string[] = [SHORT[r.level]];
   if (r.account?.resolvedName) lines.push(`Name: ${r.account.resolvedName.toUpperCase().slice(0, 40)}`);
-  const worst = r.signals.find((s) => s.level !== "good");
+  const worst = r.signals.find((s) => s.level === "danger" || s.level === "warning");
   if (worst) lines.push(worst.title.slice(0, 70));
   else if (r.level === "no_red_flags") lines.push("Still avoid full payment upfront.");
   return `END ${lines.join("\n")}`.slice(0, 182);

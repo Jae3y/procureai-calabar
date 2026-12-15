@@ -89,8 +89,8 @@ async function checkBank(accountNumber: string, bankCode: string | undefined, ba
         resolvedName,
         checked: true,
         signal: {
-          id: "account_name_matches",
-          level: "good",
+          id: "account_owner_shown",
+          level: "info",
           title: `The bank says this account belongs to ${resolvedName.toUpperCase()}`,
           detail: "Make sure that is the business or person you think you are paying. If the vendor uses a different name, ask why.",
           source: "bank",

@@ -18,7 +18,7 @@ const HEADLINES: Record<VerdictLevel, string> = {
   not_enough_info: "Not enough to go on yet",
 };
 
-const Saved = z.array(z.object({ id: z.string(), level: z.enum(["danger", "warning", "good"]), title: z.string() }));
+const Saved = z.array(z.object({ id: z.string(), level: z.enum(["danger", "warning", "good", "info"]), title: z.string() }));
 
 async function load(id: string) {
   if (!/^[a-z0-9]{20,40}$/.test(id)) return null;

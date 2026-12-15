@@ -6,7 +6,7 @@
  * quote words that really appear in the chat, and the model never decides the verdict.
  */
 
-export type SignalLevel = "danger" | "warning" | "good";
+export type SignalLevel = "danger" | "warning" | "good" | "info";
 
 export type SignalId =
   // Danger: a single one of these is enough to stop and not pay.
@@ -27,7 +27,9 @@ export type SignalId =
   // Good: evidence in the vendor's favour. Never enough on its own to call a vendor safe.
   | "pay_on_delivery"
   | "account_name_matches"
-  | "price_fair";
+  | "price_fair"
+  // Info: a fact the buyer should see, that counts neither for nor against the vendor.
+  | "account_owner_shown";
 
 export type Signal = {
   id: SignalId;

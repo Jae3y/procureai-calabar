@@ -246,3 +246,13 @@ describe("Shield USSD menu", async () => {
     expect(s.length).toBeLessThanOrEqual(182);
   });
 });
+
+describe("Shield info signals", () => {
+  it("an information-only signal neither lowers nor raises the risk", () => {
+    const info = { id: "account_owner_shown" as const, level: "info" as const, title: "The bank says this account belongs to ADA OKON", detail: "", source: "bank" as const };
+    const danger = { id: "asks_for_otp_or_pin" as const, level: "danger" as const, title: "Asks for your OTP", detail: "", source: "chat" as const };
+    expect(decide([danger, info], true).riskScore).toBe(decide([danger], true).riskScore);
+    expect(decide([info], true).level).toBe("no_red_flags");
+    expect(decide([danger, info], true).signals.at(-1)?.id).toBe("account_owner_shown");
+  });
+});

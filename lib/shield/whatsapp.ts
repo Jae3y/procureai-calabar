@@ -32,7 +32,7 @@ export function verifyTwilio(url: string, params: Record<string, string>, header
 }
 
 const ICON = { high_risk: "🔴", caution: "🟠", no_red_flags: "🟢", not_enough_info: "⚪" } as const;
-const MARK = { danger: "❌", warning: "⚠️", good: "✅" } as const;
+const MARK = { danger: "❌", warning: "⚠️", good: "✅", info: "ℹ️" } as const;
 
 /** The verdict as one WhatsApp message (under Twilio's 1,600-character limit). */
 export function formatVerdict(r: ShieldResult, baseUrl: string): string {
