@@ -40,7 +40,8 @@ function stripFences(s: string): string {
   return s.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
 }
 
-type ChatOpts<S extends z.ZodType> = { task: string; system: string; user: string; schema: S; timeoutMs?: number };
+/** `model` overrides AI_MODEL for the primary provider only; `retries` defaults to 2. */
+type ChatOpts<S extends z.ZodType> = { task: string; system: string; user: string; schema: S; timeoutMs?: number; model?: string; retries?: number };
 type Provider = { key: string; baseUrl: string; model: string };
 
 /**
@@ -61,7 +62,7 @@ export async function chatJson<S extends z.ZodType>(opts: ChatOpts<S>): Promise<
   }
   if (!e.AI_API_KEY) throw new AiUnavailableError("disabled", "AI_API_KEY is not set; using the rule-based parser");
   try {
-    return await callProvider({ key: e.AI_API_KEY, baseUrl: e.AI_BASE_URL, model: e.AI_MODEL }, opts);
+    return await callProvider({ key: e.AI_API_KEY, baseUrl: e.AI_BASE_URL, model: opts.model || e.AI_MODEL }, opts);
   } catch (err) {
     if (!(err instanceof AiUnavailableError) || !e.AI_BACKUP_API_KEY) throw err;
     log.warn({ ai: { task: opts.task, error: err.message } }, "primary AI unavailable; trying the backup provider");
@@ -111,7 +112,8 @@ async function callProviderNow<S extends z.ZodType>(p: Provider, opts: ChatOpts<
   });
 
   let last: AiUnavailableError | undefined;
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  const attempts = 1 + (opts.retries ?? 2);
+  for (let attempt = 1; attempt <= attempts; attempt++) {
     const started = performance.now();
     try {
       const res = await fetchImpl(url, {
@@ -150,7 +152,7 @@ async function callProviderNow<S extends z.ZodType>(p: Provider, opts: ChatOpts<
       last = new AiUnavailableError(timedOut ? "timeout" : "http", `${opts.task}: ${timedOut ? "AI timed out" : `AI request failed: ${String(err)}${err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : ""}`}`);
       log.warn({ ai: { task: opts.task, attempt, error: last.message } }, "ai request failed");
     }
-    if (attempt < 3) {
+    if (attempt < attempts) {
       // "Too many requests" / "overloaded" need a real pause; anything else retries quickly.
       const busy = last?.message.includes("HTTP 429") || last?.message.includes("HTTP 503");
       await new Promise((r) => setTimeout(r, (busy ? 1_500 : 300) * attempt + randomInt(0, 200)));

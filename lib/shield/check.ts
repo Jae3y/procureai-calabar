@@ -133,7 +133,7 @@ function notFound(bankName: string | null): Signal {
   };
 }
 
-export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp" | "ussd"): Promise<ShieldResult> {
+export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp" | "ussd", opts: { aiDeadlineMs?: number } = {}): Promise<ShieldResult> {
   const checked = { ai: false, bank: false, registry: false, prices: false, screenshot: false, voiceNote: false };
   const parts: string[] = [];
   if (input.chatText?.trim()) parts.push(input.chatText.trim().slice(0, 8_000));
@@ -162,7 +162,7 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
   const text = parts.join("\n");
 
   const signals: Signal[] = scanChat(text);
-  const ai = await readChatWithAi(text);
+  const ai = await readChatWithAi(text, opts.aiDeadlineMs);
   if (ai) {
     checked.ai = true;
     for (const s of ai.signals) if (!signals.some((x) => x.id === s.id)) signals.push(s);

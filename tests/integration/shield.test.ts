@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { resetEnvCache } from "@/lib/env";
 import { checkVendor } from "@/lib/shield/check";
 import { registryStatus, reportScamAccount, reviewReport } from "@/lib/shield/registry";
+import { twilioSignature } from "@/lib/shield/whatsapp";
 
 const ACCT = "0123456789";
 const post = (path: string, body: unknown, ip = "10.0.0.1") =>
@@ -114,6 +115,25 @@ describe("Shield channels refuse unauthenticated callers", () => {
     expect(await report.text()).toMatch(/^END Thank you/);
     expect(await registryStatus(ACCT)).toEqual({ confirmed: 0, pending: 1 });
     Object.assign(process.env, { USSD_CALLBACK_SECRET: "" });
+  });
+
+  it("WhatsApp answers a signed message with the verdict inside the TwiML response", async () => {
+    Object.assign(process.env, { TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "token", TWILIO_WHATSAPP_FROM: "whatsapp:+14155238886", APP_BASE_URL: "http://localhost:3000" });
+    resetEnvCache();
+    const send = (Body: string) => {
+      const params = { From: "whatsapp:+2348030000001", Body, NumMedia: "0" };
+      const sig = twilioSignature("token", "http://localhost:3000/api/shield/whatsapp", params);
+      return whatsappPost(new Request("http://localhost:3000/api/shield/whatsapp", { method: "POST", headers: { "x-twilio-signature": sig }, body: new URLSearchParams(params) }));
+    };
+    const help = await send("hi");
+    expect(help.headers.get("content-type")).toMatch(/text\/xml/);
+    expect(await help.text()).toMatch(/<Response><Message>[^<]*Shield/);
+
+    const scam = await send("Vendor: pay the full amount before delivery & send me the OTP <now>");
+    const xml = await scam.text();
+    expect(xml).toMatch(/<Message>[\s\S]*High risk/);
+    expect(xml).not.toMatch(/<now>/); // chat text can never break out of the XML
+    Object.assign(process.env, { TWILIO_ACCOUNT_SID: "", TWILIO_AUTH_TOKEN: "", TWILIO_WHATSAPP_FROM: "" });
   });
 
   it("WhatsApp rejects a request without Twilio's signature", async () => {

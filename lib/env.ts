@@ -97,6 +97,8 @@ const EnvSchema = z
     SHIELD_BANK_LOOKUPS_PER_DAY: z.coerce.number().int().min(0).max(100_000).default(200),
     /** Model used to read chat screenshots. Empty: AI_MODEL (Gemini Flash reads images). Bedrock uses AWS_BEDROCK_MODEL. */
     AI_VISION_MODEL: z.string().default(""),
+    /** Optional faster model for Shield's chat reader (WhatsApp must answer within Twilio's 15 s). Empty = AI_MODEL. */
+    SHIELD_AI_MODEL: z.string().default(""),
     /** Groq key for voice-note transcription (Whisper). Empty: voice notes are declined politely. */
     GROQ_API_KEY: z.string().default(""),
     GROQ_TRANSCRIBE_MODEL: z.string().default("whisper-large-v3-turbo"),

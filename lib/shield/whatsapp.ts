@@ -1,7 +1,6 @@
 import { createHmac } from "node:crypto";
 import { safeEqual } from "@/lib/crypto";
 import { env } from "@/lib/env";
-import { log } from "@/lib/log";
 import type { ShieldResult } from "./types";
 
 /**
@@ -88,20 +87,3 @@ export async function fetchTwilioMedia(url: string): Promise<{ bytes: Uint8Array
   return { bytes: new Uint8Array(await res.arrayBuffer()), mimeType: (res.headers.get("content-type") ?? "").split(";")[0]!.trim() };
 }
 
-/** Sends a WhatsApp message through Twilio's API. */
-export async function sendWhatsApp(to: string, body: string): Promise<void> {
-  const e = env();
-  const res = await fetch(`https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(e.TWILIO_ACCOUNT_SID)}/Messages.json`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${e.TWILIO_ACCOUNT_SID}:${e.TWILIO_AUTH_TOKEN}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({ From: e.TWILIO_WHATSAPP_FROM, To: to, Body: body }),
-    signal: AbortSignal.timeout(15_000),
-  });
-  if (!res.ok) {
-    log.error({ status: res.status, body: (await res.text()).slice(0, 300) }, "shield: WhatsApp send failed");
-    throw new Error(`Twilio send failed: HTTP ${res.status}`);
-  }
-}

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { AiUnavailableError, chatJson } from "@/lib/ai/client";
 import { textHasAmount } from "@/lib/ai/numbers";
+import { env } from "@/lib/env";
 import { describe, evidenceAround } from "./patterns";
 import type { Signal, SignalId } from "./types";
 
@@ -84,13 +85,34 @@ export function fenceFacts(chat: string, raw: z.infer<typeof AiShape>, model: st
 }
 
 /** Null when no AI provider is available: Shield then runs on its fixed patterns alone. */
-export async function readChatWithAi(chat: string): Promise<ChatFacts | null> {
+/**
+ * Asks the AI what the chat shows. Returns null when the AI is unavailable or misses `deadlineMs`: the rules still
+ * decide the verdict, they just get no help (WhatsApp sets a deadline because Twilio waits only 15 seconds).
+ */
+export async function readChatWithAi(chat: string, deadlineMs?: number): Promise<ChatFacts | null> {
   if (chat.trim().length < 15) return null;
+  const ask = chatJson({
+    task: "shield.chat",
+    system: SHIELD_SYSTEM,
+    user: `<chat>\n${chat.slice(0, 8_000)}\n</chat>`,
+    schema: AiShape,
+    timeoutMs: deadlineMs ? Math.min(deadlineMs, 15_000) : 15_000,
+    retries: deadlineMs ? 0 : undefined,
+    model: env().SHIELD_AI_MODEL || undefined,
+  })
+    .then((r) => fenceFacts(chat, r.data, r.model))
+    .catch((err: unknown) => {
+      if (err instanceof AiUnavailableError) return null;
+      throw err;
+    });
+  if (!deadlineMs) return ask;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), deadlineMs);
+  });
   try {
-    const r = await chatJson({ task: "shield.chat", system: SHIELD_SYSTEM, user: `<chat>\n${chat.slice(0, 8_000)}\n</chat>`, schema: AiShape, timeoutMs: 15_000 });
-    return fenceFacts(chat, r.data, r.model);
-  } catch (err) {
-    if (err instanceof AiUnavailableError) return null;
-    throw err;
+    return await Promise.race([ask, late]);
+  } finally {
+    clearTimeout(timer);
   }
 }
