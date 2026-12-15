@@ -1,13 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { POST as checkPost } from "@/app/api/shield/check/route";
 import { POST as reportPost } from "@/app/api/shield/report/route";
 import { POST as ussdPost } from "@/app/api/shield/ussd/route";
 import { POST as whatsappPost } from "@/app/api/shield/whatsapp/route";
+import { GET as cloudGet, POST as cloudPost } from "@/app/api/shield/whatsapp-cloud/route";
 import { db } from "@/lib/db";
 import { resetEnvCache } from "@/lib/env";
+import { settleAfterResponse } from "@/lib/http/after";
 import { checkVendor } from "@/lib/shield/check";
 import { registryStatus, reportScamAccount, reviewReport } from "@/lib/shield/registry";
 import { twilioSignature } from "@/lib/shield/whatsapp";
+import { cloudSignature } from "@/lib/shield/whatsapp-cloud";
 
 const ACCT = "0123456789";
 const post = (path: string, body: unknown, ip = "10.0.0.1") =>
@@ -144,5 +147,61 @@ describe("Shield channels refuse unauthenticated callers", () => {
     );
     expect(res.status).toBe(403);
     Object.assign(process.env, { TWILIO_ACCOUNT_SID: "", TWILIO_AUTH_TOKEN: "", TWILIO_WHATSAPP_FROM: "" });
+  });
+
+  describe("WhatsApp Cloud API", () => {
+    const CLOUD = { WHATSAPP_CLOUD_TOKEN: "tok", WHATSAPP_CLOUD_PHONE_ID: "123", WHATSAPP_CLOUD_APP_SECRET: "secret", WHATSAPP_CLOUD_VERIFY_TOKEN: "verify-me", APP_BASE_URL: "http://localhost:3000" };
+    const off = () => Object.assign(process.env, { WHATSAPP_CLOUD_TOKEN: "", WHATSAPP_CLOUD_PHONE_ID: "", WHATSAPP_CLOUD_APP_SECRET: "", WHATSAPP_CLOUD_VERIFY_TOKEN: "" });
+    const payload = (id: string, body: string) =>
+      JSON.stringify({ object: "whatsapp_business_account", entry: [{ changes: [{ value: { messages: [{ id, from: "2348030000002", type: "text", text: { body } }] } }] }] });
+    const deliver = (raw: string, sig = cloudSignature("secret", raw)) =>
+      cloudPost(new Request("http://localhost:3000/api/shield/whatsapp-cloud", { method: "POST", headers: { "x-hub-signature-256": sig, "content-type": "application/json" }, body: raw }));
+
+    it("answers Meta's verification only with the right token", async () => {
+      Object.assign(process.env, CLOUD);
+      resetEnvCache();
+      const ok = await cloudGet(new Request("http://localhost:3000/api/shield/whatsapp-cloud?hub.mode=subscribe&hub.verify_token=verify-me&hub.challenge=42"));
+      expect(await ok.text()).toBe("42");
+      const bad = await cloudGet(new Request("http://localhost:3000/api/shield/whatsapp-cloud?hub.mode=subscribe&hub.verify_token=guess&hub.challenge=42"));
+      expect(bad.status).toBe(403);
+      off();
+    });
+
+    it("rejects a delivery without Meta's signature", async () => {
+      Object.assign(process.env, CLOUD);
+      resetEnvCache();
+      expect((await deliver(payload("wamid.x", "hi"), "sha256=forged")).status).toBe(403);
+      off();
+    });
+
+    it("replies to a signed message with a WhatsApp text, once even if Meta delivers it twice", async () => {
+      Object.assign(process.env, CLOUD);
+      resetEnvCache();
+      const sent: Array<{ to: string; body: string }> = [];
+      const realFetch = globalThis.fetch;
+      const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
+        const url = String(input instanceof Request ? input.url : input);
+        if (!url.startsWith("https://graph.facebook.com/")) return realFetch(input, init);
+        const b = JSON.parse(String(init?.body)) as { to?: string; text?: { body: string } };
+        if (b.text) sent.push({ to: b.to!, body: b.text.body });
+        return new Response("{}", { status: 200 });
+      });
+      try {
+        const raw = payload("wamid.help1", "hi");
+        expect((await deliver(raw)).status).toBe(200);
+        expect((await deliver(raw)).status).toBe(200);
+        await settleAfterResponse();
+        expect(sent).toHaveLength(1);
+        expect(sent[0]!.to).toBe("2348030000002");
+        expect(sent[0]!.body).toMatch(/Shield/);
+
+        await deliver(payload("wamid.scam1", "Vendor: pay the full amount before delivery and send me the OTP"));
+        await settleAfterResponse();
+        expect(sent[1]!.body).toMatch(/High risk/);
+      } finally {
+        spy.mockRestore();
+        off();
+      }
+    });
   });
 });

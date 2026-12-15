@@ -107,6 +107,15 @@ const EnvSchema = z
     TWILIO_AUTH_TOKEN: z.string().default(""),
     /** The sender, e.g. "whatsapp:+14155238886" (Twilio's sandbox number). */
     TWILIO_WHATSAPP_FROM: z.string().default(""),
+    /** Meta WhatsApp Cloud API: the Shield bot without Twilio. All four must be set for /api/shield/whatsapp-cloud to answer. */
+    WHATSAPP_CLOUD_TOKEN: z.string().default(""),
+    /** The "Phone number ID" from the app's WhatsApp > API Setup page (not the phone number itself). */
+    WHATSAPP_CLOUD_PHONE_ID: z.string().default(""),
+    /** App secret (App settings > Basic): checks Meta's signature on every webhook. */
+    WHATSAPP_CLOUD_APP_SECRET: z.string().default(""),
+    /** Any string; typed into Meta's webhook form so Meta can confirm the URL is ours. */
+    WHATSAPP_CLOUD_VERIFY_TOKEN: z.string().default(""),
+    WHATSAPP_CLOUD_GRAPH_VERSION: z.string().default("v23.0"),
     /**
      * Africa's Talking USSD posts to /api/shield/ussd?key=…, and sends no signature of its own, so the callback URL
      * carries this secret. Empty: the USSD endpoint refuses every request.

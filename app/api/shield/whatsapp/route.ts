@@ -1,13 +1,10 @@
-import { AUDIO_TYPES, IMAGE_TYPES, MAX_AUDIO_BYTES, MAX_IMAGE_BYTES } from "@/lib/ai/media";
 import { reporterKeyForPhone } from "@/lib/crypto";
 import { DomainError } from "@/lib/domain/errors";
 import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/http/rate-limit";
 import { log } from "@/lib/log";
-import { checkVendor } from "@/lib/shield/check";
-import { reportScamAccount } from "@/lib/shield/registry";
-import type { ShieldInput } from "@/lib/shield/types";
-import { fetchTwilioMedia, formatVerdict, HELP_TEXT, parseReport, verifyTwilio, whatsappEnabled } from "@/lib/shield/whatsapp";
+import { answerWhatsApp, type IncomingWhatsApp } from "@/lib/shield/answer";
+import { fetchTwilioMedia, verifyTwilio, whatsappEnabled } from "@/lib/shield/whatsapp";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,35 +68,11 @@ export async function POST(req: Request): Promise<Response> {
   }
 }
 
-async function reply(body: string, params: Record<string, string>, deadline: number): Promise<string> {
-  const media = Number(params.NumMedia ?? "0");
-  if (!media && (!body || /^(hi|hello|help|start|menu|hey)\b/i.test(body))) return HELP_TEXT;
-
-  const report = parseReport(body);
-  if (report) {
-    const r = await reportScamAccount({ ...report, channel: "whatsapp", reporterKey: reporterKeyForPhone("wa", params.From ?? "") });
-    return r.created ? `Thank you. Account ${report.accountNumber} is now reported. Your report will warn the next person who checks it.` : `Thanks, your report on ${report.accountNumber} is updated.`;
-  }
-
-  const input: ShieldInput = { chatText: body || undefined, bankName: body || undefined };
-  if (media > 0) {
-    const type = (params.MediaContentType0 ?? "").toLowerCase().split(";")[0]!;
+function reply(body: string, params: Record<string, string>, deadline: number): Promise<string> {
+  const msg: IncomingWhatsApp = { from: params.From ?? "", body };
+  if (Number(params.NumMedia ?? "0") > 0) {
     const url = params.MediaUrl0 ?? "";
-    if ((IMAGE_TYPES as readonly string[]).includes(type)) {
-      const m = await fetchTwilioMedia(url);
-      if (m.bytes.length > MAX_IMAGE_BYTES * 3) return "That image is too large. Send a normal screenshot.";
-      input.image = { bytes: m.bytes, mimeType: type };
-    } else if ((AUDIO_TYPES as readonly string[]).includes(type)) {
-      const m = await fetchTwilioMedia(url);
-      if (m.bytes.length > MAX_AUDIO_BYTES) return "That voice note is too long. Voice notes up to about 3 minutes work.";
-      input.audio = { bytes: m.bytes, mimeType: type, filename: type.includes("ogg") ? "voice-note.ogg" : "voice-note.m4a" };
-    } else {
-      return "I can read chat screenshots and voice notes. Send one of those, or paste the chat as text.";
-    }
+    msg.media = { mimeType: params.MediaContentType0 ?? "", load: () => fetchTwilioMedia(url) };
   }
-
-  // Leave ~2 s after the AI for the bank lookup, registry and saving the check.
-  const aiDeadlineMs = Math.max(1_500, deadline - Date.now() - 2_000);
-  const result = await checkVendor(input, "whatsapp", { aiDeadlineMs });
-  return formatVerdict(result, env().APP_BASE_URL.replace(/\/+$/, ""));
+  return answerWhatsApp(msg, deadline);
 }
