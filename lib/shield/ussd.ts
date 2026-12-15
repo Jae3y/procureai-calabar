@@ -26,7 +26,7 @@ export type UssdStep =
 const MAIN = "CON ProcureAI Shield\nCheck a vendor before you pay\n1. Check an account number\n2. Report a scam account\n3. How to avoid vendor scams";
 const BANKS = `CON Which bank?\n${USSD_BANKS.map((b) => `${b.key}. ${b.label}`).join("\n")}`;
 const TIPS =
-  "END Before you pay a vendor:\n- Never share OTP or PIN\n- Pay only into the business's own account\n- Avoid full payment upfront\n- Check them free: procureai.com.ng/shield";
+  "END Before you pay a vendor:\n- Never share OTP or PIN\n- Pay only into the business's own account\n- Avoid full payment upfront\n- Check the account here first";
 
 /** The digits of a typed account number, or "" when it holds anything but digits, spaces and hyphens. */
 const nuban = (s: string | undefined) => (/^[\d\s-]*$/.test(s ?? "") ? (s ?? "").replace(/\D/g, "") : "");

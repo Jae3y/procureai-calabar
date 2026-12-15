@@ -715,7 +715,7 @@ main:focus { outline: none; }
 .shield-file { font: 400 15px/1.4 var(--font-body); min-height: 44px; }
 .shield-more summary { cursor: pointer; font: 500 16px/1.4 var(--font-body); min-height: 44px; display: flex; align-items: center; }
 .shield-error { margin: 0; color: var(--red); font: 500 16px/1.4 var(--font-body); }
-.shield-result { display: grid; gap: 24px; animation: chipIn 600ms var(--ease-resolve) both; }
+.shield-result { display: grid; gap: 24px; scroll-margin-top: 96px; animation: chipIn 600ms var(--ease-resolve) both; }
 .shield-banner { display: grid; gap: 8px; padding: 24px 28px; border-radius: 16px; }
 .shield-banner-label { font: 600 13px/1 var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
 .shield-banner-head { font: 600 clamp(26px, 3vw, 36px)/1.1 var(--font-display); letter-spacing: -0.03em; }
@@ -725,6 +725,15 @@ main:focus { outline: none; }
 .shield-signals li { display: grid; grid-template-columns: 32px 1fr; gap: 14px; align-items: start; }
 .shield-mark { width: 32px; height: 32px; border: 2px solid; border-radius: 999px; display: grid; place-items: center; font: 700 16px/1 var(--font-body); }
 .shield-quote { margin: 8px 0 4px; padding: 8px 12px; border-left: 3px solid var(--hairline); background: var(--paper); font: 400 15px/1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.shield-points { float: right; margin-left: 12px; font: 600 15px/1.5 var(--font-mono); }
+.shield-chat { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 20px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface); font: 400 16px/1.75 var(--font-body); max-height: 420px; overflow-y: auto; }
+.shield-chat mark { padding: 2px 4px; border-radius: 4px; color: inherit; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.shield-chat mark[data-level="danger"] { background: color-mix(in srgb, var(--red) 18%, transparent); box-shadow: inset 0 -2px 0 var(--red); }
+.shield-chat mark[data-level="warning"] { background: color-mix(in srgb, var(--amber) 30%, transparent); box-shadow: inset 0 -2px 0 var(--amber); }
+.shield-chat mark[data-level="good"] { background: color-mix(in srgb, var(--green) 16%, transparent); box-shadow: inset 0 -2px 0 var(--green); }
+.shield-reply { display: grid; gap: 12px; justify-items: start; }
+.shield-reply p { white-space: pre-wrap; margin: 0; padding: 16px 20px; border-radius: 16px 16px 16px 4px; border: 1px solid var(--hairline); background: var(--surface); font: 400 16px/1.6 var(--font-body); }
+.shield-link { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 14px 18px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); font: 500 15px/1.4 var(--font-mono); overflow-wrap: anywhere; }
 .shield-h2 { margin: 8px 0 0; font: 600 22px/1.2 var(--font-display); letter-spacing: -0.02em; }
 .shield-advice { margin: 0; padding-left: 22px; display: grid; gap: 8px; font: 400 17px/1.5 var(--font-body); }
 .shield-actions { display: flex; flex-wrap: wrap; gap: 12px; }

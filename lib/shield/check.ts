@@ -8,10 +8,10 @@ import { isProviderError, payments, providerFor } from "@/lib/payments";
 import { AiUnavailableError } from "@/lib/ai/client";
 import { readChatScreenshot, transcribeVoiceNote, voiceNotesEnabled } from "@/lib/ai/media";
 import { readChatWithAi } from "./ai";
-import { findAccountNumbers, findBankHint, scanChat } from "./patterns";
-import { matchItem, priceSignal } from "./prices";
+import { assessChat } from "./assess";
+import { findAccountNumbers, findBankHint } from "./patterns";
 import { registrySignal, registryStatus } from "./registry";
-import { decide } from "./verdict";
+import { decide, ENOUGH_CHAT } from "./verdict";
 import type { ShieldInput, ShieldResult, Signal } from "./types";
 
 /**
@@ -26,6 +26,9 @@ import type { ShieldInput, ShieldResult, Signal } from "./types";
  */
 
 export type BankDirectory = () => Promise<Array<{ name: string; code: string }>>;
+
+/** The longest a check waits for the AI reader. After this the fixed rules answer alone, and the page says so. */
+const AI_DEADLINE_MS = 20_000;
 
 let bankCache: { at: number; banks: Array<{ name: string; code: string }> } | null = null;
 
@@ -161,12 +164,10 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
   }
   const text = parts.join("\n");
 
-  const signals: Signal[] = scanChat(text);
-  const ai = await readChatWithAi(text, opts.aiDeadlineMs);
-  if (ai) {
-    checked.ai = true;
-    for (const s of ai.signals) if (!signals.some((x) => x.id === s.id)) signals.push(s);
-  }
+  const ai = await readChatWithAi(text, opts.aiDeadlineMs ?? AI_DEADLINE_MS);
+  checked.ai = ai !== null;
+  const { signals, price } = assessChat(text, ai);
+  checked.prices = price !== null;
   const vendorName = input.vendorName?.trim() || ai?.vendorName || null;
 
   // The payout account: typed separately, or the first one written in the chat.
@@ -187,19 +188,9 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
     account = { accountNumber, bankName: bank.bankName, resolvedName: bank.resolvedName };
   }
 
-  // Price, when the AI found an item and a price that is really in the chat.
-  let price: ShieldResult["price"] = null;
-  if (ai?.item && ai.quotedPriceNaira) {
-    const m = matchItem(ai.item);
-    if (m) {
-      signals.push(priceSignal(ai.quotedPriceNaira, m));
-      checked.prices = true;
-      price = { item: m.item, quotedNaira: ai.quotedPriceNaira, medianNaira: m.medianNaira, unit: m.unit, market: m.market, observedOn: m.observedOn };
-    }
-  }
-
-  // Enough to judge: a real conversation was read, or the account was checked at the bank.
-  const enough = text.length >= 60 || checked.bank;
+  // Clearing a vendor needs more than silence from the fixed rules: the AI must have read a real conversation, or the
+  // bank must have checked the account. Without either, the answer is "not enough to go on", never "no red flags".
+  const enough = (checked.ai && text.length >= ENOUGH_CHAT) || checked.bank;
   const verdict = decide(signals, enough);
 
   let checkId: string | null = null;

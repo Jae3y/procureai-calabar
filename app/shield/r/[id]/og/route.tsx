@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { env } from "@/lib/env";
 import { getPublicVerdict, HEADLINES } from "@/lib/shield/share";
 import type { VerdictLevel } from "@/lib/shield/types";
 
@@ -36,7 +37,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
             </div>
           ))}
         </div>
-        <div style={{ display: "flex", fontSize: 26, color: "#1F7A4D", fontWeight: 600 }}>Check your vendor before you pay, free · procureai.com.ng/shield</div>
+        <div style={{ display: "flex", fontSize: 26, color: "#1F7A4D", fontWeight: 600 }}>Check your vendor before you pay, {`free · ${new URL(env().APP_BASE_URL).host}/shield`}</div>
       </div>
     ),
     { width: 1200, height: 630 },

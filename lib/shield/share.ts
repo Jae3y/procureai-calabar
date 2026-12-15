@@ -37,12 +37,12 @@ const PUBLIC_TEXT: Record<SignalId, string> = {
   large_part_upfront: "Wanted a large part of the money before delivery",
   pressure_to_pay_now: "Pushed to pay quickly",
   refuses_inspection: "Would not let the buyer see the goods or the shop",
-  price_far_below_market: "The price quoted is far below the Calabar market",
-  price_above_market: "The price quoted is well above the Calabar market",
+  price_far_below_market: "The price quoted is far below the usual market price",
+  price_above_market: "The price quoted is well above the usual market price",
   unconfirmed_reports: "The payment account has an unconfirmed scam report",
   pay_on_delivery: "Offered payment on delivery",
   account_name_matches: "The account name matched the vendor's name",
-  price_fair: "The price quoted is in line with the Calabar market",
+  price_fair: "The price quoted is in line with the usual market price",
   account_owner_shown: "The account owner was checked with the bank",
 };
 

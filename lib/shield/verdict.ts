@@ -6,7 +6,11 @@ import type { Signal, SignalId, Verdict, VerdictLevel } from "./types";
  * is not proof.
  */
 
-const POINTS: Record<Signal["level"], number> = { danger: 35, warning: 12, good: -8, info: 0 };
+/** A chat shorter than this many characters is too little to clear a vendor on. */
+export const ENOUGH_CHAT = 60;
+
+/** Points per kind of signal. Shown on the page, so anyone can add up a score themselves. */
+export const POINTS: Record<Signal["level"], number> = { danger: 35, warning: 12, good: -8, info: 0 };
 
 const ADVICE: Partial<Record<SignalId, string>> = {
   asks_for_otp_or_pin: "Stop the conversation. Never share an OTP, PIN, BVN or card details with anyone.",
@@ -20,7 +24,7 @@ const ADVICE: Partial<Record<SignalId, string>> = {
   pressure_to_pay_now: "Take your time. Check the vendor properly before paying, whatever they say about other buyers.",
   refuses_inspection: "Ask to see the goods, a video call of the stock, or a shop address you can visit.",
   price_far_below_market: "A price far below the market is often bait. Ask why it is so cheap before paying anything.",
-  price_above_market: "This price is above what the same item costs in Calabar markets. Negotiate, or compare other vendors.",
+  price_above_market: "This price is above what the same item usually costs. Negotiate, or compare other vendors.",
   unconfirmed_reports: "Someone has reported this account, but the report is not confirmed yet. Be careful.",
 };
 

@@ -1,0 +1,37 @@
+{
+  "measuredOn": "2026-12-15",
+  "model": "anthropic/claude-haiku-5.5",
+  "aiUnread": 0,
+  "rules": {
+    "dev": {
+      "scams": 26,
+      "scamsWarned": 26,
+      "scamsHighRisk": 23,
+      "genuine": 22,
+      "genuineWarned": 0
+    },
+    "heldout": {
+      "scams": 26,
+      "scamsWarned": 15,
+      "scamsHighRisk": 13,
+      "genuine": 30,
+      "genuineWarned": 2
+    }
+  },
+  "rulesAndAi": {
+    "dev": {
+      "scams": 26,
+      "scamsWarned": 26,
+      "scamsHighRisk": 24,
+      "genuine": 22,
+      "genuineWarned": 0
+    },
+    "heldout": {
+      "scams": 26,
+      "scamsWarned": 26,
+      "scamsHighRisk": 25,
+      "genuine": 30,
+      "genuineWarned": 5
+    }
+  }
+}

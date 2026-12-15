@@ -33,6 +33,7 @@
     "check:blog": "tsx scripts/check-blog.ts",
     "verify:banned": "tsx scripts/verify-banned.ts",
     "verify:bundle": "tsx scripts/verify-client-bundle.ts",
+    "shield:benchmark": "tsx scripts/shield-benchmark.ts",
     "golive:check": "tsx scripts/golive-check.ts"
   },
   "dependencies": {

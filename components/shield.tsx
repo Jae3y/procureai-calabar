@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { shrinkPhoto } from "./evidence";
 import { BankPicker } from "./vendor-join";
+import { safeReply } from "@/lib/shield/reply";
+import { POINTS } from "@/lib/shield/verdict";
 import type { ShieldResult, Signal, VerdictLevel } from "@/lib/shield/types";
 
 /**
@@ -81,7 +83,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
     setError(null);
     if (!file) return setAudio(null);
     if (file.size > 3_000_000) return setError("That voice note is too long. Voice notes up to about 3 minutes work.");
-    // WhatsApp exports voice notes as .opus, which browsers often report with no type.
+    // Chat apps export voice notes as .opus, which browsers often report with no type.
     const type = file.type || (/\.(opus|ogg)$/i.test(file.name) ? "audio/ogg" : /\.m4a$/i.test(file.name) ? "audio/mp4" : "");
     setAudio({ type, base64: await fileToBase64(file), filename: file.name.replace(/\.opus$/i, ".ogg") });
   }
@@ -132,7 +134,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
           <textarea
             id="shield-chat"
             className="input shield-textarea"
-            placeholder="Paste the WhatsApp or Instagram conversation here…"
+            placeholder="Paste the conversation here, from Instagram, Facebook, Jiji or SMS…"
             value={chatText}
             maxLength={8000}
             onChange={(e) => setChatText(e.target.value)}
@@ -198,7 +200,8 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
       <div ref={resultRef}>{result ? <ShieldVerdict result={result} /> : null}</div>
 
       <p className="note">
-        <Link href="/shield/watch">Scam watch: see what buyers have reported</Link>
+        <Link href="/shield/watch">Scam watch: the tricks Shield finds most</Link> · <Link href="/shield/accuracy">How accurate is Shield?</Link> ·{" "}
+        <Link href="/shield/api">Use Shield in your own app</Link>
       </p>
     </div>
   );
@@ -215,7 +218,56 @@ export function VerdictBanner({ level, headline, riskScore }: { level: VerdictLe
   );
 }
 
-export function SignalList({ signals }: { signals: Array<Pick<Signal, "level" | "title"> & Partial<Pick<Signal, "detail" | "evidence" | "source">>> }) {
+/** The chat with the words behind each signal marked, so the buyer sees the trick where it happened. */
+function MarkedChat({ text, signals }: { text: string; signals: Signal[] }) {
+  const spans: Array<{ start: number; end: number; signal: Signal }> = [];
+  for (const signal of signals) {
+    const start = signal.match ? text.indexOf(signal.match) : -1;
+    if (start < 0) continue;
+    const end = start + signal.match!.length;
+    // Signals come most serious first, so when two overlap the more serious one keeps the mark.
+    if (!spans.some((s) => start < s.end && end > s.start)) spans.push({ start, end, signal });
+  }
+  spans.sort((a, b) => a.start - b.start);
+  if (spans.length === 0) return null;
+  const parts: React.ReactNode[] = [];
+  let at = 0;
+  for (const { start, end, signal } of spans) {
+    parts.push(text.slice(at, start));
+    parts.push(
+      <mark key={start} data-level={signal.level} title={signal.title}>
+        {text.slice(start, end)}
+      </mark>,
+    );
+    at = end;
+  }
+  parts.push(text.slice(at));
+  return (
+    <>
+      <h2 className="shield-h2">Where Shield found it</h2>
+      <p className="shield-chat">{parts}</p>
+    </>
+  );
+}
+
+/** A message the buyer can send back, made from the warning signs. */
+function ReplyCard({ reply }: { reply: string }) {
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  return (
+    <div className="shield-reply">
+      <h2 className="shield-h2">Send this back to the vendor</h2>
+      <p>{reply}</p>
+      <button type="button" className="btn-2" onClick={() => void navigator.clipboard.writeText(reply).then(() => setState("copied"), () => setState("failed"))}>
+        {state === "copied" ? "Message copied" : "Copy message"}
+      </button>
+      <span className="note" style={{ fontSize: 14 }} role="status">
+        {state === "failed" ? "Couldn't copy it. Select the message and copy it by hand." : "A genuine vendor can answer these easily. If they refuse or get angry, walk away."}
+      </span>
+    </div>
+  );
+}
+
+export function SignalList({ signals, showPoints = false }: { showPoints?: boolean; signals: Array<Pick<Signal, "level" | "title"> & Partial<Pick<Signal, "detail" | "evidence" | "source">>> }) {
   if (signals.length === 0) return null;
   return (
     <ul className="shield-signals">
@@ -225,6 +277,11 @@ export function SignalList({ signals }: { signals: Array<Pick<Signal, "level" | 
             {SIGNAL_MARK[s.level].mark}
           </span>
           <div>
+            {showPoints && POINTS[s.level] !== 0 ? (
+              <span className="shield-points" style={{ color: SIGNAL_MARK[s.level].color }} aria-label={`${POINTS[s.level]} risk points`}>
+                {POINTS[s.level] > 0 ? `+${POINTS[s.level]}` : `−${Math.abs(POINTS[s.level])}`}
+              </span>
+            ) : null}
             <strong>{s.title}</strong>
             {s.detail ? <p className="note" style={{ margin: "4px 0 0", fontSize: 16 }}>{s.detail}</p> : null}
             {s.evidence ? <blockquote className="shield-quote">“{s.evidence}”</blockquote> : null}
@@ -243,10 +300,12 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
   const [link, setLink] = useState<{ id: string; url: string; token: string | null } | null>(null);
   const [removed, setRemoved] = useState(false);
   const canShare = Boolean(result.checkId);
+  const reply = safeReply(result.level, result.signals);
+  const marked = result.signals.some((s) => s.match && result.readText.includes(s.match));
   const notChecked = [
     !result.checked.ai && "AI reading of the chat (fixed scam patterns still ran)",
     result.account && !result.checked.bank && "the account name at the bank",
-    !result.price && "the price against Calabar markets",
+    !result.price && "the price (no priced item from the Fair Price Index was found in the chat)",
   ].filter(Boolean) as string[];
 
   /** Makes the public link on first use (the server builds a redacted copy), then shares it or copies it. */
@@ -271,7 +330,8 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
         setLink(current);
       }
       const text = `ProcureAI Shield checked a vendor: ${result.headline}.`;
-      if (navigator.share) {
+      // Phones get their own share sheet. On a computer the link is shown and copied, which is what people expect there.
+      if (typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches) {
         try {
           await navigator.share({ title: "ProcureAI Shield", text, url: current.url });
           return;
@@ -322,7 +382,14 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
         </p>
       ) : null}
 
-      <SignalList signals={result.signals} />
+      <SignalList signals={result.signals} showPoints />
+      {result.signals.some((s) => POINTS[s.level] !== 0) ? (
+        <p className="note" style={{ fontSize: 14, margin: 0 }}>
+          The score adds up the points above, between 0 and 100. Fixed rules decide it, not AI, so the same signs always give the same score.
+        </p>
+      ) : null}
+
+      <MarkedChat text={result.readText} signals={result.signals} />
 
       <h2 className="shield-h2">What to do</h2>
       <ol className="shield-advice">
@@ -331,9 +398,11 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
         ))}
       </ol>
 
+      {reply ? <ReplyCard reply={reply} /> : null}
+
       {notChecked.length > 0 ? <p className="note" style={{ fontSize: 14 }}>Not checked this time: {notChecked.join("; ")}.</p> : null}
 
-      {result.checked.screenshot || result.checked.voiceNote ? (
+      {(result.checked.screenshot || result.checked.voiceNote) && !marked ? (
         <details className="shield-more">
           <summary>What Shield read from your {result.checked.voiceNote ? "voice note" : "screenshot"}</summary>
           <pre className="shield-read">{result.readText}</pre>
@@ -351,6 +420,13 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
         </Link>
       </div>
 
+      {link ? (
+        <p className="shield-link" style={{ margin: 0 }}>
+          <a href={link.url} target="_blank" rel="noreferrer">
+            {link.url.replace(/^https?:\/\//, "")}
+          </a>
+        </p>
+      ) : null}
       {link?.token ? (
         <p className="note" style={{ fontSize: 14 }}>
           Your link works for 30 days and shows only the verdict, never the chat or the account number.{" "}

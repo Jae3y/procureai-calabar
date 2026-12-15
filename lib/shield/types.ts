@@ -1,7 +1,7 @@
 /**
  * ProcureAI Shield: checks a vendor before you pay them.
  *
- * One engine serves every channel (web page, WhatsApp, USSD). Each check produces Signals, and the verdict is computed
+ * One engine serves every channel (web page, public API, USSD). Each check produces Signals, and the verdict is computed
  * from them in code (verdict.ts). An AI model may help *find* signals in a messy chat, but every signal it reports must
  * quote words that really appear in the chat, and the model never decides the verdict.
  */
@@ -40,6 +40,8 @@ export type Signal = {
   detail: string;
   /** The words from the chat that triggered it, when the signal came from the chat. */
   evidence?: string;
+  /** Exactly the words that matched, as written in the chat, so the page can mark them. Always part of `evidence`'s passage. */
+  match?: string;
   /** Where the signal came from, shown so the verdict is explainable. */
   source: "chat" | "ai" | "bank" | "registry" | "prices";
 };
