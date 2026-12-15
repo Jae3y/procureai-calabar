@@ -1,4 +1,133 @@
-# ProcureAI
+# ProcureAI Shield: check a vendor before you pay
+
+**DEC TCC Hackathon 2026 · Calabar Tech Community · "Solve Local Problems with Global Solutions"**
+
+**Live demo → [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)** ·
+**WhatsApp:** send *join twilio-trial* to **+1 737 250 8034** (Twilio sandbox), then send a vendor's chat ·
+**USSD:** dial **\*384\*7426#** in the [Africa's Talking simulator](https://simulator.africastalking.com) (sandbox)
+
+Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES, Business Name BN 9976366
+
+---
+
+## The local problem
+
+In Calabar, as across Nigeria, buying from someone you met on WhatsApp or Instagram usually goes: chat, "send full
+payment first", transfer, silence. The scam is the same every time. The vendor asks for everything up front, sends an
+account in someone else's name, rushes you ("two other customers are asking"), refuses inspection, and sometimes asks
+for your OTP. By the time a buyer recognises the pattern, the money is gone.
+
+## What Shield does
+
+Paste the vendor's chat, upload a **screenshot** of it, or record a **voice note**. Shield returns a verdict in seconds:
+**High risk**, **Be careful**, **No red flags found**, or **Not enough to judge**. Every reason it gives is backed by
+evidence you can check.
+
+| Check | How |
+|---|---|
+| Scam tactics in the chat | Rules in English **and Nigerian Pidgin** ("pay full money first", "abeg do quick", "we no get physical shop"), plus an AI reader for messy chats |
+| Who really owns the account | A live bank lookup (Paystack account resolve) compared with the vendor's name. "Pay to my brother's account" is flagged |
+| Has this account scammed anyone? | A community scam registry. Reports are counted once per person, and the owner reviews them before they count as confirmed |
+| Is the price believable? | A Calabar price index from Watt and Marian markets (prices are being collected in person; no price is ever made up). Far below market is a classic bait |
+
+It works where people actually are:
+
+- **Web**: [/shield](https://procureai-calabar.vercel.app/shield), with a shareable verdict page you can forward to a friend or family group.
+- **WhatsApp bot**: forward the chat, a screenshot, or a voice note; the verdict comes back in the same chat.
+  `report 0123456789 what happened` files a scam report.
+- **USSD (\*384\*7426#)**: no data or smartphone needed. Check an account number or report a scam from any phone.
+
+The safe alternative is built in: a buyer who still wants to buy is pointed to ProcureAI, where the money is held
+until the goods arrive (the escrow product below, built before the sprint).
+
+## Built during the sprint (Dec 14–16, 2026)
+
+Everything before the git tag **`pre-sprint`** (commit `1d82209`, Mon 14 Dec 13:37 WAT, before kickoff) is earlier work.
+**Everything after it was built during the sprint**, and the full diff is one command away:
+
+```bash
+git diff pre-sprint..HEAD --stat     # 31 files, ~2,500 lines: all of Shield
+git log pre-sprint..HEAD             # the sprint commits, timestamped
+```
+
+| Built in the sprint | Where |
+|---|---|
+| Scam-check engine: Pidgin and English patterns, fenced AI reader, verdict in code | `lib/shield/{patterns,ai,verdict,check}.ts` |
+| Screenshot reading (vision model) and voice-note transcription (Whisper) | `lib/ai/media.ts` |
+| Bank-account owner check, with a daily lookup budget and cache | `lib/shield/check.ts` |
+| Community scam registry with owner review | `lib/shield/registry.ts`, `/admin/shield` |
+| Calabar market price index | `lib/shield/prices.ts`, `data/calabar-prices.json` |
+| Web page, shareable verdicts, report form | `app/shield/`, `components/shield.tsx` |
+| WhatsApp bot (Twilio, signature-verified) | `app/api/shield/whatsapp`, `lib/shield/whatsapp.ts` |
+| USSD menu (Africa's Talking) | `app/api/shield/ussd`, `lib/shield/ussd.ts` |
+| Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
+| 34 unit tests + 11 integration tests against real Postgres | `tests/unit/shield.test.ts`, `tests/integration/shield.test.ts` |
+
+Reused from before the sprint (not scored): the Next.js app shell, auth and admin, the HTTP `route()` wrapper (validation,
+rate limits, cross-site checks), the AI provider chain, payment-provider adapters and the name-matching helper.
+
+## How it's built
+
+```mermaid
+flowchart LR
+  W[Web /shield] --> C
+  WA[WhatsApp via Twilio<br/>signature checked] --> C
+  U[USSD via Africa's Talking<br/>secret checked] --> C
+  C[checkVendor] --> M[Read media<br/>vision model · Whisper]
+  C --> P[Pattern rules<br/>English + Pidgin]
+  C --> A[AI reader<br/>fenced]
+  C --> B[Bank lookup<br/>who owns the account]
+  C --> R[(Scam registry<br/>Postgres)]
+  C --> X[Price index]
+  P & A & B & R & X --> V[Verdict<br/>decided in code]
+  V --> S[(ShieldCheck: verdict only,<br/>never the chat)]
+```
+
+Design choices that matter:
+
+- **The AI is fenced.** The model only *finds* things. Every tactic it reports must quote words that really appear in the chat,
+  every price must appear in the text, and the verdict is decided by plain code with fixed points. If the AI is down,
+  the rules still work. The model never calls a vendor "safe"; the best verdict is "No red flags found".
+- **Privacy by default.** Chats are never stored: only the verdict and signal titles. Phone numbers, account numbers and
+  emails are removed from chat text before it reaches an AI model (account numbers are found by code, not AI). A screenshot
+  is sent to the vision model as an image. Shared verdict pages show only the level and the reasons, and are not indexed.
+- **Abuse-resistant registry.** One report per person per account (enforced by a unique key), so one angry buyer can't
+  brand a vendor. A report counts as *confirmed* only after the owner reviews it; unconfirmed reports show as a caution.
+- **Rules in the database.** Account numbers must be 10 digits, channels and levels are constrained, and risk scores sit
+  in 0–100, all enforced by Postgres CHECK constraints. Tests try to break them by writing to the tables directly.
+- **Production-ready.** Rate limits per IP and per phone number, a daily budget on bank lookups, signed webhooks,
+  constant-time secret comparison, structured logs (Sentry error monitoring switches on with one env var), CI on every push (typecheck, lint, banned-pattern scan,
+  unit and Postgres integration tests).
+
+## AI tools used
+
+| Tool | What for |
+|---|---|
+| **Claude Code** (Anthropic, Claude Opus 5.5) | Pair-programming during the sprint: writing and testing code, CI fixes, deployment setup. Jackson directed the product, scope and decisions |
+| **GPT-6 Luna** via xKiro | Reads messy chats inside Shield (fenced: it extracts, code decides) |
+| **Claude Haiku 5.5** via xKiro | Reads chat screenshots into text |
+| **Gemini 3.8 Flash** | Backup for chat and screenshot reading if the first provider fails |
+| **Whisper large-v3-turbo** via Groq | Transcribes voice notes |
+
+## Try it in 60 seconds
+
+1. Open **[/shield](https://procureai-calabar.vercel.app/shield)** and click one of the example chats, then **Check**.
+2. Try the scam example: *High risk*, with each reason quoted from the chat.
+3. Upload a screenshot of a real vendor chat, or record a voice note.
+4. On WhatsApp: send *join twilio-trial* to +1 737 250 8034, then forward a vendor's message.
+5. In the [Africa's Talking simulator](https://simulator.africastalking.com), dial **\*384\*7426#**.
+
+## Path to real users
+
+Shield is free for buyers, and it is the front door to ProcureAI's escrow: when the verdict is "Be careful", the next
+step is to pay through ProcureAI so the money is held until delivery. Next steps after the hackathon: a dedicated
+WhatsApp Business number instead of the Twilio sandbox, a live USSD code with a telco, filling the Calabar price index
+from regular market visits, and partnering with Calabar community groups and market associations to collect and
+review scam reports.
+
+---
+
+# ProcureAI (built before the sprint)
 
 **Buy from any vendor, safely, with one sentence. The AI chooses; Kora makes the choice safe.**
 
