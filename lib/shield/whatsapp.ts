@@ -46,7 +46,7 @@ export function formatVerdict(r: ShieldResult, baseUrl: string): string {
     lines.push("", "*What to do*");
     for (const a of r.advice.slice(0, 3)) lines.push(`• ${a}`);
   }
-  if (r.checkId) lines.push("", `Share this warning: ${baseUrl}/shield/r/${r.checkId}`);
+  if (r.checkId) lines.push("", `${r.level === "high_risk" || r.level === "caution" ? "Share this warning" : "Share this result"}: ${baseUrl}/shield/r/${r.checkId}`);
   if (r.account) lines.push(`Scammed by this account? Reply: report ${r.account.accountNumber} what happened`);
   return lines.join("\n").slice(0, 1_590);
 }

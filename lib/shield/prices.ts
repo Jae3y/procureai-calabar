@@ -112,7 +112,8 @@ export function matchItem(query: string, index: PriceIndex = priceIndex()): Pric
 /** Below 60% of the market median is suspiciously cheap; above 130% is overpriced. Integer maths only. */
 export function priceSignal(quotedNaira: number, m: PriceMatch): Signal {
   const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
-  const where = `${m.item} (${m.unit}) usually costs about ${naira(m.medianNaira)}: the middle of ${m.samples} published price${m.samples === 1 ? "" : "s"} (${m.market}), latest ${m.observedOn}.`;
+  const named = m.item.toLowerCase().includes(m.unit.toLowerCase()) ? m.item : `${m.item} (${m.unit})`;
+  const where = `${named} usually costs about ${naira(m.medianNaira)}: the middle of ${m.samples} published price${m.samples === 1 ? "" : "s"} (${m.market}), latest ${m.observedOn}.`;
   const market = m.local ? "the Calabar market price" : "the usual market price";
   if (quotedNaira * 100 < m.medianNaira * 60) {
     return { id: "price_far_below_market", level: "warning", title: `${naira(quotedNaira)} is far below ${market}`, detail: where, source: "prices" };

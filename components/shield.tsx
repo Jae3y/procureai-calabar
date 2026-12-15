@@ -294,7 +294,7 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
       <div className="shield-actions">
         {shareUrl ? (
           <button type="button" className="btn-2" onClick={() => void share()}>
-            {copied ? "Link copied" : "Share this warning"}
+            {copied ? "Link copied" : result.level === "high_risk" || result.level === "caution" ? "Share this warning" : "Share this result"}
           </button>
         ) : null}
         <Link href="/buy" className="btn btn-sm">
