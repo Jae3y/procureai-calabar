@@ -44,7 +44,7 @@ export function tick(): Promise<TickReport> {
       });
       const housekeeping = await pruneHousekeeping().catch((err: unknown) => {
         log.error({ err }, "housekeeping cleanup failed; next pass retries");
-        return { rateLimits: 0, idempotencyKeys: 0, accountTokens: 0 };
+        return { rateLimits: 0, idempotencyKeys: 0, accountTokens: 0, sharedVerdicts: 0 };
       });
       // Product analytics last of all and never fatal: a PostHog problem must not hold up the money work above.
       const analytics = await sweepAnalytics().catch((err: unknown) => {

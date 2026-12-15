@@ -238,26 +238,71 @@ export function SignalList({ signals }: { signals: Array<Pick<Signal, "level" | 
 
 function ShieldVerdict({ result }: { result: ShieldResult }) {
   const [copied, setCopied] = useState(false);
-  const shareUrl = result.checkId ? `${window.location.origin}/shield/r/${result.checkId}` : null;
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [link, setLink] = useState<{ id: string; url: string; token: string | null } | null>(null);
+  const [removed, setRemoved] = useState(false);
+  const canShare = Boolean(result.checkId);
   const notChecked = [
     !result.checked.ai && "AI reading of the chat (fixed scam patterns still ran)",
     result.account && !result.checked.bank && "the account name at the bank",
     !result.price && "the price against Calabar markets",
   ].filter(Boolean) as string[];
 
+  /** Makes the public link on first use (the server builds a redacted copy), then shares it or copies it. */
   async function share() {
-    if (!shareUrl) return;
-    const text = `ProcureAI Shield checked a vendor: ${result.headline}.`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "ProcureAI Shield", text, url: shareUrl });
-        return;
-      } catch {
-        // fall back to copying
+    if (!result.checkId || busy) return;
+    setBusy(true);
+    setProblem(null);
+    try {
+      let current = link;
+      if (!current) {
+        const res = await fetch("/api/shield/share", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ checkId: result.checkId }),
+        });
+        const body = (await res.json().catch(() => null)) as { id?: string; path?: string; deleteToken?: string | null; error?: { message?: string } } | null;
+        if (!res.ok || !body?.id || !body.path) {
+          setProblem(body?.error?.message ?? "Couldn't make the link. Try again in a moment.");
+          return;
+        }
+        current = { id: body.id, url: `${window.location.origin}${body.path}`, token: body.deleteToken ?? null };
+        setLink(current);
       }
+      const text = `ProcureAI Shield checked a vendor: ${result.headline}.`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "ProcureAI Shield", text, url: current.url });
+          return;
+        } catch (err) {
+          // Closing the share sheet is a choice, not a failure. Any other refusal falls back to copying.
+          if (err instanceof DOMException && err.name === "AbortError") return;
+        }
+      }
+      await navigator.clipboard.writeText(`${text} ${current.url}`);
+      setCopied(true);
+    } catch {
+      setProblem("Couldn't copy the link. Select the address and copy it by hand.");
+    } finally {
+      setBusy(false);
     }
-    await navigator.clipboard.writeText(`${text} ${shareUrl}`);
-    setCopied(true);
+  }
+
+  async function remove() {
+    if (!link?.token) return;
+    const res = await fetch(`/api/shield/share/${link.id}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: link.token }),
+    });
+    if (res.ok || res.status === 404) {
+      setRemoved(true);
+      setLink(null);
+      setCopied(false);
+    } else {
+      setProblem("Couldn't remove the link. Try again in a moment.");
+    }
   }
 
   return (
@@ -296,15 +341,30 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
       ) : null}
 
       <div className="shield-actions">
-        {shareUrl ? (
-          <button type="button" className="btn-2" onClick={() => void share()}>
-            {copied ? "Link copied" : result.level === "high_risk" || result.level === "caution" ? "Share this warning" : "Share this result"}
+        {canShare ? (
+          <button type="button" className="btn-2" disabled={busy} onClick={() => void share()}>
+            {copied ? "Link copied" : busy ? "Making the link…" : result.level === "high_risk" || result.level === "caution" ? "Share this warning" : "Share this result"}
           </button>
         ) : null}
         <Link href="/buy" className="btn btn-sm">
           Pay a vendor safely with ProcureAI
         </Link>
       </div>
+
+      {link?.token ? (
+        <p className="note" style={{ fontSize: 14 }}>
+          Your link works for 30 days and shows only the verdict, never the chat or the account number.{" "}
+          <button type="button" className="btn-text" onClick={() => void remove()}>
+            Remove this link
+          </button>
+        </p>
+      ) : null}
+      {removed ? <p className="note" style={{ fontSize: 14 }}>The link has been removed.</p> : null}
+      {problem ? (
+        <p role="alert" className="shield-error">
+          {problem}
+        </p>
+      ) : null}
 
       {result.account ? <ReportForm accountNumber={result.account.accountNumber} bankName={result.account.bankName} /> : null}
     </section>
