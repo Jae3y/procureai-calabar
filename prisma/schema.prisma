@@ -825,7 +825,28 @@ model ShieldCheck {
   riskScore Int
   /// [{ id, level, title }] of each signal found.
   signals   Json
+  /// The price comparison, when one was made: { item, quotedNaira, medianNaira, unit, market, observedOn }. No personal data.
+  price     Json?
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// A public, shareable copy of one Shield verdict. Redacted by construction: fixed wording per signal, never the chat,
+/// an account number, an account holder's name or a vendor's name. Expires, and the sharer can delete it early.
+model SharedVerdict {
+  /// Random 12-character id (72 bits), the only thing in the public link.
+  id              String   @id
+  checkId         String   @unique
+  level           String
+  riskScore       Int
+  /// [{ level, text }] of redacted red flags and good signs.
+  flags           Json
+  price           Json?
+  /// SHA-256 of the secret the sharer keeps to delete this link.
+  deleteTokenHash String
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+
+  @@index([expiresAt])
 }

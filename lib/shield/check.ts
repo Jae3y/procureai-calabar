@@ -205,7 +205,7 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
   let checkId: string | null = null;
   try {
     ({ id: checkId } = await db().shieldCheck.create({
-      data: { channel, level: verdict.level, riskScore: verdict.riskScore, signals: verdict.signals.map((s) => ({ id: s.id, level: s.level, title: s.title })) },
+      data: { channel, level: verdict.level, riskScore: verdict.riskScore, signals: verdict.signals.map((s) => ({ id: s.id, level: s.level, title: s.title })), price: price ?? undefined },
       select: { id: true },
     }));
   } catch (err) {
