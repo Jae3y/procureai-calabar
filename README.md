@@ -2,93 +2,139 @@
 
 **DEC TCC Hackathon 2026 · Calabar Tech Community · "Solve Local Problems with Global Solutions"**
 
-**Live: [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)**
+**Try it: [procureai-calabar.vercel.app/shield](https://procureai-calabar.vercel.app/shield)** (free, no sign-up)
 
 Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
+
+[The problem](#the-calabar-problem) · [What it does](#what-shield-does) · [60-second tour](#60-second-tour) ·
+[Accuracy](#how-accurate-it-is) · [Architecture](#architecture) · [Built in the sprint](#built-during-the-sprint-14-16-dec-2026) ·
+[Run it](#run-it-locally) · [Tests](#tests) · [AI tools](#ai-tools-used) · [Limits](#known-limits)
 
 ---
 
 ## The Calabar problem
 
-In Calabar, as across Nigeria, buying from someone you met on WhatsApp or Instagram often goes the same way: a chat,
-"send full payment first", a transfer, then silence. The pattern is familiar. The vendor wants everything up front, gives
-an account in someone else's name, rushes you ("two other customers are asking"), refuses inspection, and sometimes asks
-for your OTP. By the time a buyer sees the pattern, the money is gone.
+In Calabar, as across Nigeria, buying from someone you met online often goes the same way: a chat, "send full payment
+first", a transfer, then silence. The vendor wants everything up front, gives an account in someone else's name, rushes
+you ("two other customers are asking"), refuses inspection, and sometimes asks for your OTP. By the time a buyer sees the
+pattern, the money is gone.
 
 ## What Shield does
 
-Paste the vendor's chat, upload a screenshot of it, or record a voice note. Shield returns one of four verdicts:
-**High risk**, **Be careful**, **No red flags found** or **Not enough to judge**. Every reason comes with the evidence behind
-it. Shield never says a vendor is "safe": the best answer is "No red flags found".
+Paste the vendor's chat, upload a screenshot of it, or add a voice note. Shield answers in a few seconds with one of four
+verdicts: **High risk**, **Be careful**, **No red flags found** or **Not enough to judge**. It never says a vendor is "safe".
 
 | Check | How |
 |---|---|
-| Scam tactics in the chat | Fixed rules in English and Nigerian Pidgin ("pay full money first", "abeg do quick"), plus an AI reader for messy chats |
-| Who owns the account | A live bank lookup compared with the vendor's name. "Pay to my brother's account" is flagged |
-| Has the account been reported? | A community scam registry. Each person's report counts once per account, and the owner reviews reports before they count as confirmed |
-| Is the price believable? | The Fair Price Index (below). A price far under the market is a classic bait |
+| Scam tactics in the chat | Fixed rules in English and Nigerian Pidgin, plus an AI reader for messy chats. Only the vendor's words count, never the buyer's |
+| Who owns the account | The bank's own record of the account holder, compared with the vendor's name |
+| Has the account been reported? | A community scam registry. One report per person per account, reviewed before it counts as confirmed |
+| Is the price believable? | The Fair Price Index: 52 published, dated prices |
 
-### Fair Price Index
+Every verdict shows its work:
 
-`data/calabar-prices.json` holds **52 published, dated prices for 26 items**. Each price is copied from a source that is
-linked on the price itself (Jiji phone listings in Calabar, the Lagos State Ministry of Agriculture price tracker, and
-national averages for food), with the date it was observed. Shield says "Calabar market price" only when every price behind
-a comparison is from Calabar; otherwise it says which area the prices come from. Items match exactly, so a warning is never
-borrowed from a different item. The index is small and was researched online on 15 December 2026. It has no prices recorded
-in person yet, and it is not a market survey.
+- **The chat, marked up:** the exact words that raised each warning are highlighted.
+- **The score, added up:** +35 for a danger sign, +12 for a warning, -8 for a good sign, kept between 0 and 100.
+- **What to send back:** a ready message asking the vendor for exactly what is missing. A genuine vendor can answer it.
+- **A link to share:** a page and preview image showing the verdict, never the chat or the account number.
+
+## 60-second tour
+
+1. Open [/shield](https://procureai-calabar.vercel.app/shield), tap the **phone deal** example, then **Check this vendor**.
+2. Read the highlighted chat and the points beside each reason. Copy the reply.
+3. Tap the **rice** example. An honest vendor gets "No red flags found".
+4. Open [/shield/watch](https://procureai-calabar.vercel.app/shield/watch) for the tricks Shield finds most.
+5. Open [/shield/api](https://procureai-calabar.vercel.app/shield/api) and press **Send request** to call the public API.
+6. Open [/shield/accuracy](https://procureai-calabar.vercel.app/shield/accuracy) for the measured results, mistakes included.
+
+## How accurate it is
+
+On 57 chats it had never seen, in English and Nigerian Pidgin:
+
+| | Scam chats warned about | Genuine vendors wrongly warned about |
+|---|---|---|
+| **Shield (rules and AI)** | **27 of 27** (100%), 22 of them High risk | **6 of 30** (20%) |
+| Fixed rules alone, if the AI is down | 19 of 27 (70%) | 1 of 30 (3%) |
+
+The weak spot is honest vendors who want money first. In 5 of the 6 wrong warnings the vendor did ask for all or half of it
+before sending anything. Shield warns about that on purpose, because the buyer carries the risk. The sixth was a price it
+thought was high.
+
+**How it was measured.** `data/shield-benchmark.json` holds labelled, invented chats in two groups. The `dev` group was used
+to improve the rules. The `heldout` group was written by a different model (Qwen) and scored once, after the rules were
+frozen, so the figures above are for chats Shield had never seen. An earlier held-out group was studied after scoring, so
+it was moved to `dev` and is not quoted here. A unit test fails if the published rules-only figures stop matching the code.
+
+**What it does not prove.** The test is small and the chats are invented. Real results will differ.
+
+```bash
+npm run shield:benchmark                  # fixed rules only, no key needed
+npm run shield:benchmark -- --ai          # with the AI reader, needs AI_API_KEY
+```
 
 ## Architecture
 
 ```mermaid
 flowchart LR
   Web["Web page /shield"] --> API["POST /api/shield/check<br/>validate, size limit, rate limit"]
-  Pub["Public API /api/v1/shield/check"] --> Check
+  Pub["Public API<br/>/api/v1/shield/check"] --> Check
   USSD["USSD handler<br/>secret in callback URL"] --> Check
   API --> Check["checkVendor"]
-  Check --> Media["Read screenshot or voice note<br/>vision model, Whisper"]
-  Check --> Rules["Pattern rules<br/>English and Pidgin"]
-  Check --> AI["AI reader<br/>extracts facts only"]
+  Check --> Media["Screenshot or voice note to text<br/>vision model, Whisper"]
+  Media --> Rules & AI
+  Check --> Rules["Fixed rules<br/>English and Pidgin"]
+  Check --> AI["AI reader<br/>finds facts only, 20 s limit"]
   Check --> Bank["Bank lookup<br/>who owns the account"]
   Check --> Reg[("Scam registry<br/>Postgres")]
   Check --> Price["Fair Price Index"]
   Rules & AI & Bank & Reg & Price --> Verdict["Verdict decided in code<br/>fixed points per signal"]
-  Verdict --> Store[("ShieldCheck row<br/>verdict and signal titles, never the chat")]
-  Verdict --> Share["Shareable verdict /shield/r/id"]
+  Verdict --> Store[("ShieldCheck row<br/>verdict and signal titles,<br/>never the chat")]
+  Verdict --> Share["Shareable verdict<br/>/shield/r/id"]
 ```
 
-### The AI is fenced: it extracts facts, code decides the verdict
+Every channel calls the same `checkVendor` function, so the web page, the public API and USSD cannot disagree.
 
-- The model only finds things. Every tactic it reports must quote words that really appear in the chat, and every price it
-  reports must appear in the text. Anything it cannot back with a quote is dropped.
-- The verdict is calculated by plain code (`lib/shield/verdict.ts`) from fixed points per signal. The model never sets,
-  raises or lowers the level.
-- If the AI is down or slow, the rules, the bank lookup and the registry still decide, and the page says which checks did not run.
+### The AI finds facts, code decides
+
+- **Quotes or nothing.** Every tactic the AI reports must quote words the vendor really wrote, and every price must appear in
+  the text. Anything else is dropped.
+- **The verdict is plain code** (`lib/shield/verdict.ts`). The model never sets, raises or lowers the level.
+- **A slow AI cannot hang a check.** The chat reader gets 20 seconds in total, shared between the main provider and the backup.
+- **Silence is not an all-clear.** If the AI did not run and the bank was not asked, Shield still reports any red flags the
+  rules find, but with none it says "Not enough to judge", never "No red flags".
+
+### Fair Price Index
+
+`data/calabar-prices.json` holds **52 published, dated prices for 26 items**. Each is copied from a source linked on the price
+itself (Jiji phone listings in Calabar, the Lagos State Ministry of Agriculture price tracker, and national averages for
+food). Shield says "Calabar market price" only when every price behind a comparison is from Calabar. Items match exactly, so
+a warning is never borrowed from a different item.
 
 ### Privacy and safety
 
-- Chats are not stored. Shield keeps the verdict and the titles of the signals only.
-- Phone numbers, account numbers and emails are removed from chat text before it reaches an AI model. Account numbers are
-  found by code, not by AI.
-- Shared verdict pages show the level and the reasons only, and are not indexed by search engines.
-- The registry is hard to abuse: one report per person per account (a unique key), and unreviewed reports show as a caution,
-  not as confirmed.
-- Account numbers, channels, levels and risk scores are constrained by Postgres CHECK constraints, and tests write to the
-  tables directly to try to break them.
+- Chats are not stored. Shield keeps the verdict and the titles of the signals.
+- Phone numbers, account numbers and emails are removed from chat text before it reaches the AI reader. Account numbers are
+  found by code. A screenshot or voice note goes as it is to the model that reads it.
+- The bank's name for an account is held in server memory for up to an hour, and never written to the database.
+- Shared verdict pages expire after 30 days, can be deleted by the person who made them, and are hidden from search engines.
+- Unreviewed reports show as a caution, not as confirmed. On public pages account numbers and names are masked.
+- Postgres CHECK constraints limit account numbers, channels, levels and scores. Tests write to the tables directly to try to
+  break them.
 
 ### Production readiness
 
-- **Error monitoring (Sentry):** server, edge and browser errors are captured when `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` are
-  set, and nothing is sent without them. Events are scrubbed before they leave: no user, cookies, headers or request bodies,
-  and emails, phone numbers and long digit runs (account numbers) are masked in messages, breadcrumbs and extra data
-  (`lib/sentry-options.ts`, `lib/notify/sentry.ts`).
-- **Analytics (PostHog):** optional, set by `NEXT_PUBLIC_POSTHOG_KEY`, and nothing loads or is sent until the visitor accepts
-  the consent banner. Pageviews only: no autocapture, no session replay. Details in [docs/ANALYTICS.md](docs/ANALYTICS.md).
-- **Health:** `GET /api/health` returns `status`, `version` (short commit) and database reachability to anyone, with no
-  secrets. It answers 503 when the database is down.
-- **Limits:** every `/api/shield/*` route has a request-size limit (the check route allows a screenshot and a voice note, the
-  report route 8 KB, webhooks 64 KB), and per-address or per-sender rate limits. API answers carry `nosniff`, no-framing
-  and a locked-down Content-Security-Policy; pages get a per-request nonce CSP from `proxy.ts`.
-- **CI** on every push: typecheck, lint, banned-pattern scan, unit and Postgres integration tests, build.
+- **Load:** on 15 Dec 2026, 450 requests to the live Shield page, Scam watch page and Scam watch API, 20 to 25 at a time, all
+  succeeded. The median page answer took 0.3 s. This is a light test, not a capacity claim.
+- **Counts done in SQL:** the public numbers are counted by Postgres and shared for 30 seconds per server, so a busy page
+  costs one read, not one per visitor.
+- **Limits:** every `/api/shield/*` route has a request-size limit and a rate limit. The counters live in Postgres, so they
+  hold across serverless instances. Bank lookups have a daily budget.
+- **Error monitoring (Sentry):** server, edge and browser. Events are scrubbed first: no user, cookies, headers or bodies, and
+  emails, phone numbers and account numbers are masked.
+- **Analytics (PostHog):** nothing loads until the visitor accepts the consent banner. Details in [docs/ANALYTICS.md](docs/ANALYTICS.md).
+- **Health:** `GET /api/health` returns status, version and database reachability, and 503 when the database is down.
+- **Headers:** a per-request nonce Content-Security-Policy on pages, and a locked-down one on API answers.
+- **CI on every push:** typecheck, lint, banned-pattern scan, unit tests, integration tests on a real Postgres, build.
 
 ## Built during the sprint (14-16 Dec 2026)
 
@@ -97,49 +143,51 @@ sprint. `git log pre-sprint..HEAD` lists the commits, and `git diff pre-sprint..
 
 | Feature | Where |
 |---|---|
-| Scam-check engine: English and Pidgin patterns, fenced AI reader, verdict decided in code | `lib/shield/{patterns,ai,verdict,check}.ts` |
+| Scam-check engine: English and Pidgin rules, fenced AI reader, verdict in code | `lib/shield/{patterns,ai,assess,verdict,check}.ts` |
+| Marked-up chat, visible scoring, ready reply to the vendor | `components/shield.tsx`, `lib/shield/reply.ts` |
+| Accuracy benchmark and public results page | `lib/shield/benchmark.ts`, `data/shield-benchmark.json`, `app/shield/accuracy/` |
 | Screenshot reading and voice-note transcription | `lib/ai/media.ts` |
-| Bank-account owner check with a daily lookup budget and cache | `lib/shield/check.ts` |
+| Account-owner check with a daily lookup budget and cache | `lib/shield/check.ts` |
 | Community scam registry with owner review | `lib/shield/registry.ts`, `/admin/shield` |
-| Fair Price Index: 52 dated, linked prices, exact item matching | `lib/shield/prices.ts`, `data/calabar-prices.json` |
-| Web page, example chats, scam report form | `app/shield/`, `components/shield.tsx` |
+| Fair Price Index: 52 dated, linked prices | `lib/shield/prices.ts`, `data/calabar-prices.json` |
+| Scam watch: counts of tricks and reports | `app/shield/watch/`, `lib/shield/watch.ts` |
+| Shareable verdict links with a preview image | `lib/shield/share.ts`, `app/shield/r/[id]/` |
+| Public API, OpenAPI document, and docs that call the live API | `lib/shield/api/`, `app/api/v1/`, `app/shield/api/` |
+| USSD handler for phones without data | `lib/shield/{ussd,ussd-handler}.ts`, `app/api/shield/ussd/` |
 | Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
-| Scam-watch page `/shield/watch` | `app/shield/watch/`, `lib/shield/watch.ts`, `app/api/shield/watch/` |
-| Shareable verdict links `/shield/r/[id]` | `lib/shield/share.ts`, `app/shield/r/[id]/`, `app/api/shield/share/` |
-| Public API `/api/v1/shield/check` and docs at `/shield/api` | `lib/shield/api/`, `app/api/v1/`, `app/shield/api/` |
-| Hardened USSD handler | `lib/shield/ussd-handler.ts`, `app/api/shield/ussd/` |
-| Production readiness: Sentry scrubbing, consent-gated PostHog, `/api/health` version, request-size limits across `/api/shield/*` | `lib/notify/sentry.ts`, `lib/http/body.ts`, `app/api/health/` |
-
-All of the above is merged into the submitted build and deployed at https://procureai-calabar.vercel.app/shield.
+| Sentry scrubbing, consent-gated PostHog, health version, request-size limits | `lib/notify/sentry.ts`, `lib/http/body.ts`, `app/api/health/` |
 
 ## Existing before the sprint
 
 **ProcureAI** is the escrow product Shield leads into: a buyer asks for what they want in one sentence, ProcureAI checks
 vendors with the payment provider, holds the money, and pays the vendor in two stages as the goods arrive. It was built
-before the sprint and is not part of what is submitted for judging. Reused by Shield: the Next.js app shell, accounts and
-admin, the `route()` HTTP wrapper (validation, rate limits, cross-site checks), the AI provider chain, the payment-provider
-adapters and the name-matching helper. Background: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEMO.md](docs/DEMO.md).
+before the sprint and is not submitted for judging. Shield reuses its Next.js app shell, accounts and admin, the `route()`
+HTTP wrapper (validation, rate limits, cross-site checks), the AI provider chain, the payment-provider adapters and the
+name-matching helper. Background: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/DEMO.md](docs/DEMO.md).
 
 ## Run it locally
 
 Needs Node 22+ and Docker (for Postgres).
 
 ```bash
+git clone https://github.com/Jae3y/procureai-calabar.git
+cd procureai-calabar
 npm install
 npm run db:up                  # Postgres in Docker on port 5434
 npx prisma migrate deploy
 npm run dev:offline            # http://localhost:3000/shield
 ```
 
-`dev:offline` needs no keys and shows an OFFLINE banner. The pattern rules, registry and verdict work without any AI key.
-Optional environment variables switch on more:
+`dev:offline` needs no keys and shows an OFFLINE banner. The fixed rules, registry, prices and verdict work without any key.
+These optional variables switch on more:
 
 | Variable | Turns on |
 |---|---|
-| `AI_API_KEY` (and `AI_BASE_URL`, `AI_MODEL`) | The AI chat reader and screenshot reading |
+| `AI_API_KEY` (and `AI_BASE_URL`, `AI_MODEL`) | The AI chat reader and screenshot reading, from any OpenAI-compatible provider |
+| `SHIELD_AI_MODEL`, `AI_VISION_MODEL` | A different model for Shield's chat reader, or for screenshots |
 | `AI_BACKUP_API_KEY` | A second AI provider if the first fails |
-| `GROQ_API_KEY` | Voice-note transcription (Whisper) |
-| `PAYSTACK_SECRET_KEY` | The live bank-account owner lookup |
+| `GROQ_API_KEY` | Voice-note transcription |
+| `PAYSTACK_SECRET_KEY` | The bank-account owner lookup |
 | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` | Error monitoring |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Consent-gated analytics |
 
@@ -147,23 +195,38 @@ Never commit keys. `.env` files are ignored by git.
 
 ## Tests
 
-| Suite | Count | Status |
+| Suite | Count | Where it runs |
 |---|---|---|
-| Unit (`npm run test:unit`, Vitest) | **419 tests in 39 files**, 37 of them for Shield rules, verdict and prices | All pass (run on 15 Dec 2026) |
-| Integration (`npm run test:integration`, real Postgres) | 320 tests declared in 43 files, 15 of them for the Shield tables and registry | Run in CI against a throwaway Postgres; not re-run for this README |
-| End to end (Playwright) | 2 tests | Not re-run for this README |
+| Unit (`npm run test:unit`, Vitest) | **434 tests**, 93 of them for Shield | Locally and in CI |
+| Integration (`npm run test:integration`, real Postgres) | **335 tests**, 29 of them for Shield | In CI, on a throwaway Postgres |
+| End to end (Playwright) | 2 tests for the older ProcureAI app | By hand; not re-run in the sprint |
 
-Also checked: `npx tsc --noEmit`, ESLint, and `npm run verify:banned` (no TODO/FIXME, empty catch or `any`).
+Also in CI: `tsc --noEmit`, ESLint, and `npm run verify:banned` (no TODO/FIXME, empty catch or `any`).
+See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
+
+**The integration tests empty every table. Never point them at a database you care about.**
 
 ## AI tools used
 
 | Tool | What for |
 |---|---|
-| **Claude Code** (Anthropic) | Writing, testing and reviewing the code, CI and deployment setup. Jackson set the product, scope and decisions |
-| **Free-tier model APIs** (Gemini Flash by default, an open model on Groq as backup) | Inside Shield: reading messy chats and screenshots. Extraction only, fenced as described above |
-| **Whisper large-v3-turbo on Groq** (free tier) | Transcribing voice notes |
+| **Claude Code** (Anthropic) | Writing, testing and reviewing the code, collecting the published prices, CI and deployment. Jackson set the product, scope and decisions |
+| **Claude Haiku 5.5** (Anthropic, through an OpenAI-compatible gateway) | Inside Shield: reading chats and screenshots. Finds facts only, as described above |
+| **Gemini Flash** (Google) | Inside Shield: the backup reader |
+| **Whisper large-v3-turbo** (on Groq) | Inside Shield: turning voice notes into text |
+| **Qwen** (on Groq) | Writing the held-out test chats, so Shield was not graded on its own author's examples |
+
+## Known limits
+
+- **Bank lookups on the live demo:** the demo uses the payment provider's test mode, which allows 3 live account lookups a
+  day. After that Shield says the bank could not be checked and judges on everything else.
+- **USSD:** the handler is deployed and answers USSD requests, but it has no public short code yet.
+- **Prices:** the index is small, was researched online on 15 December 2026, and is not a market survey. It has no prices
+  recorded in person yet.
+- **Clever scammers:** a chat can be written with no warning signs at all. That is why Shield also checks the account, the
+  price and past reports.
 
 ## What is next
 
-Add prices recorded in person at Watt and Marian markets to the index, and work with Calabar community groups and market
+Record prices in person at Watt and Marian markets, get a USSD short code, and work with Calabar community groups and market
 associations to collect and review scam reports.

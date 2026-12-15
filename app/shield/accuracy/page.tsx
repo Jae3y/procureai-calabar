@@ -34,6 +34,12 @@ export default async function AccuracyPage() {
           <Figure value={`${full.scamsWarned} of ${full.scams}`} label={`scam chats got a warning (${pct(full.scamsWarned, full.scams)})`} />
           <Figure value={`${full.genuineWarned} of ${full.genuine}`} label={`genuine vendors were wrongly warned about (${pct(full.genuineWarned, full.genuine)})`} />
         </dl>
+        <h2 className="shield-h2">Where it gets honest vendors wrong</h2>
+        <p className="note">
+          Most of the wrong warnings were honest vendors who asked for all or half of the money before sending anything. Shield warns about
+          that on purpose, because the buyer carries the risk. It does not mean the vendor is a scammer, and the reply Shield writes gives
+          them a way to answer.
+        </p>
         <h2 className="shield-h2">If the AI is down</h2>
         <p className="note">
           The fixed rules still run. On their own they warned on {rules.scamsWarned} of {rules.scams} scam chats and wrongly warned on{" "}

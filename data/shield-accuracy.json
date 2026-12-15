@@ -4,34 +4,34 @@
   "aiUnread": 0,
   "rules": {
     "dev": {
-      "scams": 26,
-      "scamsWarned": 26,
-      "scamsHighRisk": 23,
-      "genuine": 22,
+      "scams": 52,
+      "scamsWarned": 51,
+      "scamsHighRisk": 46,
+      "genuine": 52,
       "genuineWarned": 0
     },
     "heldout": {
-      "scams": 26,
-      "scamsWarned": 15,
-      "scamsHighRisk": 13,
+      "scams": 27,
+      "scamsWarned": 19,
+      "scamsHighRisk": 12,
       "genuine": 30,
-      "genuineWarned": 2
+      "genuineWarned": 1
     }
   },
   "rulesAndAi": {
     "dev": {
-      "scams": 26,
-      "scamsWarned": 26,
-      "scamsHighRisk": 24,
-      "genuine": 22,
-      "genuineWarned": 0
+      "scams": 52,
+      "scamsWarned": 52,
+      "scamsHighRisk": 49,
+      "genuine": 52,
+      "genuineWarned": 1
     },
     "heldout": {
-      "scams": 26,
-      "scamsWarned": 26,
-      "scamsHighRisk": 25,
+      "scams": 27,
+      "scamsWarned": 27,
+      "scamsHighRisk": 22,
       "genuine": 30,
-      "genuineWarned": 5
+      "genuineWarned": 6
     }
   }
 }
