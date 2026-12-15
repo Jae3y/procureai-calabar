@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { DomainError } from "@/lib/domain/errors";
 import { handleUssd, ussdScreen, USSD_MAX_CHARS, type UssdDeps } from "@/lib/shield/ussd-handler";
 import { ussdStep, ussdVerdict } from "@/lib/shield/ussd";
+import { PRACTICE_ACCOUNT } from "@/lib/shield/practice";
+import { reportScamAccount } from "@/lib/shield/registry";
 import { decide } from "@/lib/shield/verdict";
 import type { ShieldResult } from "@/lib/shield/types";
 
@@ -121,5 +123,11 @@ describe("USSD menu text", () => {
   it("verdicts for clean and risky accounts fit one screen", () => {
     expect(valid(ussdVerdict(result(true)))).toBe(true);
     expect(valid(ussdVerdict(result(false)))).toBe(true);
+  });
+});
+
+describe("the practice account", () => {
+  it("can't be reported, so nobody can spoil the examples", async () => {
+    await expect(reportScamAccount({ accountNumber: PRACTICE_ACCOUNT.number, what: "Reported by a tester", channel: "web", reporterKey: "ip:x" })).rejects.toThrow("practice account");
   });
 });

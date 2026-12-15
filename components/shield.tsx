@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { shrinkPhoto } from "./evidence";
 import { BankPicker } from "./vendor-join";
+import { PRACTICE_ACCOUNT } from "@/lib/shield/practice";
 import { safeReply } from "@/lib/shield/reply";
 import { POINTS } from "@/lib/shield/verdict";
 import type { ShieldResult, Signal, VerdictLevel } from "@/lib/shield/types";
 
 /**
  * Example chats for people who want to see Shield work before pasting their own. Invented, and labelled as examples.
- * They never contain an account number: bank lookups are real, and an invented number can belong to a real person.
+ * The only account number used is the payment provider's test account: an invented number can belong to a real person.
  */
-const EXAMPLES: Array<{ label: string; text: string }> = [
+const EXAMPLES: Array<{ label: string; text: string; account?: string; vendor?: string }> = [
   {
     label: "Phone deal on Instagram",
     text: "Vendor: Good evening dear, iPhone 13 Pro 256gb UK used is 185k only. Last one remaining, plenty people dey ask.\nBuyer: Can I pay on delivery? I'm at Marian.\nVendor: We don't do pay on delivery o. Pay the full amount first then our dispatch rider bring am same day.\nVendor: My account get small issue, pay into my sister account. Na Opay, Blessing Okon. I go send you the number now.",
@@ -24,6 +25,12 @@ const EXAMPLES: Array<{ label: string; text: string }> = [
   {
     label: "Goods 'held at customs'",
     text: "Vendor: Your generator has arrived Lagos but it is held at customs. You need to pay clearance fee of 45,000 before release. Send it now now so the driver can move today.",
+  },
+  {
+    label: "Account in another name",
+    text: "Vendor: Mama Ruth Foods, Watt Market. Your 2 bags of rice are ready. Pay into the account I sent you and I will call the driver.",
+    account: PRACTICE_ACCOUNT.number,
+    vendor: "Mama Ruth Foods",
   },
 ];
 
@@ -62,6 +69,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
   const [bankCode, setBankCode] = useState("");
   const [vendorName, setVendorName] = useState("");
   const [image, setImage] = useState<{ type: string; base64: string; name: string } | null>(null);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [audio, setAudio] = useState<{ type: string; base64: string; filename: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +94,14 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
     // Chat apps export voice notes as .opus, which browsers often report with no type.
     const type = file.type || (/\.(opus|ogg)$/i.test(file.name) ? "audio/ogg" : /\.m4a$/i.test(file.name) ? "audio/mp4" : "");
     setAudio({ type, base64: await fileToBase64(file), filename: file.name.replace(/\.opus$/i, ".ogg") });
+  }
+
+  function tryExample(ex: (typeof EXAMPLES)[number]) {
+    setChatText(ex.text);
+    setAccountNumber(ex.account ?? "");
+    setVendorName(ex.vendor ?? "");
+    setBankCode("");
+    setMoreOpen(Boolean(ex.account));
   }
 
   async function check() {
@@ -144,7 +160,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
               Try an example:
             </span>
             {EXAMPLES.map((ex) => (
-              <button key={ex.label} type="button" className="chip" onClick={() => setChatText(ex.text)}>
+              <button key={ex.label} type="button" className="chip" onClick={() => tryExample(ex)}>
                 {ex.label}
               </button>
             ))}
@@ -164,12 +180,13 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
           </div>
         </div>
 
-        <details className="shield-more">
+        <details className="shield-more" open={moreOpen} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
           <summary>Add the account number and vendor name</summary>
           <div className="field-row" style={{ marginTop: 16 }}>
             <div className="field">
               <label htmlFor="shield-acct">Account number</label>
               <input id="shield-acct" className="input mono" inputMode="numeric" placeholder="10 digits" value={accountNumber} maxLength={14} onChange={(e) => setAccountNumber(e.target.value)} />
+              {accountNumber === PRACTICE_ACCOUNT.number ? <span className="note" style={{ fontSize: 14 }}>A test account. It belongs to nobody.</span> : null}
             </div>
             <div className="field">
               <label htmlFor="shield-name">Business or person they say they are</label>
@@ -201,7 +218,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
 
       <p className="note">
         <Link href="/shield/watch">Scam watch: the tricks Shield finds most</Link> · <Link href="/shield/accuracy">How accurate is Shield?</Link> ·{" "}
-        <Link href="/shield/api">Use Shield in your own app</Link>
+        <Link href="/shield/ussd">Shield on any phone</Link> · <Link href="/shield/api">Use Shield in your own app</Link>
       </p>
     </div>
   );

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { PRACTICE_ACCOUNT } from "./practice";
 import { memoFor } from "./memo";
 import { DomainError } from "@/lib/domain/errors";
 import type { Signal } from "./types";
@@ -30,6 +31,7 @@ export function isNuban(s: string): boolean {
 export async function reportScamAccount(input: ReportInput): Promise<{ created: boolean }> {
   const accountNumber = input.accountNumber.replace(/[\s-]/g, "");
   if (!isNuban(accountNumber)) throw new DomainError("bad_account", "Enter the 10-digit account number the vendor gave you.", 400);
+  if (accountNumber === PRACTICE_ACCOUNT.number) throw new DomainError("practice_account", "That is the practice account, so nothing was reported.", 400);
   const what = input.what.trim().slice(0, 600);
   if (what.length < 10) throw new DomainError("too_short", "Say briefly what happened (at least 10 characters).", 400);
   const data = {

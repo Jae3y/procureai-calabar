@@ -11,6 +11,7 @@ import { readChatWithAi } from "./ai";
 import { assessChat } from "./assess";
 import { expiringMap } from "./memo";
 import { findAccountNumbers, findBankHint } from "./patterns";
+import { PRACTICE_ACCOUNT } from "./practice";
 import { registrySignal, registryStatus } from "./registry";
 import { decide, ENOUGH_CHAT } from "./verdict";
 import type { ShieldInput, ShieldResult, Signal } from "./types";
@@ -86,6 +87,10 @@ async function checkBank(accountNumber: string, bankCode: string | undefined, ba
   } catch (err) {
     log.warn({ err: String(err) }, "shield: bank list unavailable");
     return none;
+  }
+  if (accountNumber === PRACTICE_ACCOUNT.number && env().PAYSTACK_SECRET_KEY?.startsWith("sk_test_")) {
+    code = PRACTICE_ACCOUNT.bankCode;
+    bankName = PRACTICE_ACCOUNT.bankName;
   }
   if (!code) return none; // the chat doesn't say which bank: nothing to look up
   const key = `${code}:${accountNumber}`;

@@ -8,7 +8,7 @@ Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
 
 [The problem](#the-calabar-problem) · [What it does](#what-shield-does) · [60-second tour](#60-second-tour) ·
 [Accuracy](#how-accurate-it-is) · [Architecture](#architecture) · [Built in the sprint](#built-during-the-sprint-14-16-dec-2026) ·
-[Run it](#run-it-locally) · [Tests](#tests) · [AI tools](#ai-tools-used) · [Limits](#known-limits)
+[Run it](#run-it-locally) · [Tests](#tests) · [AI tools](#ai-tools-used) · [Going live](#what-going-live-needs)
 
 ---
 
@@ -43,9 +43,13 @@ Every verdict shows its work:
 1. Open [/shield](https://procureai-calabar.vercel.app/shield), tap the **phone deal** example, then **Check this vendor**.
 2. Read the highlighted chat and the points beside each reason. Copy the reply.
 3. Tap the **rice** example. An honest vendor gets "No red flags found".
-4. Open [/shield/watch](https://procureai-calabar.vercel.app/shield/watch) for the tricks Shield finds most.
-5. Open [/shield/api](https://procureai-calabar.vercel.app/shield/api) and press **Send request** to call the public API.
-6. Open [/shield/accuracy](https://procureai-calabar.vercel.app/shield/accuracy) for the measured results, mistakes included.
+4. Tap **Account in another name**. Shield asks the bank who owns the account, and it isn't the vendor. (It uses the payment
+   provider's test account, which belongs to nobody.)
+5. Open [/shield/ussd](https://procureai-calabar.vercel.app/shield/ussd) and dial. This is the menu a basic phone gets, running the
+   same checks.
+6. Open [/shield/watch](https://procureai-calabar.vercel.app/shield/watch) for the tricks Shield finds most.
+7. Open [/shield/api](https://procureai-calabar.vercel.app/shield/api) and press **Send request** to call the public API.
+8. Open [/shield/accuracy](https://procureai-calabar.vercel.app/shield/accuracy) for the measured results, mistakes included.
 
 ## How accurate it is
 
@@ -153,7 +157,7 @@ sprint. `git log pre-sprint..HEAD` lists the commits, and `git diff pre-sprint..
 | Scam watch: counts of tricks and reports | `app/shield/watch/`, `lib/shield/watch.ts` |
 | Shareable verdict links with a preview image | `lib/shield/share.ts`, `app/shield/r/[id]/` |
 | Public API, OpenAPI document, and docs that call the live API | `lib/shield/api/`, `app/api/v1/`, `app/shield/api/` |
-| USSD handler for phones without data | `lib/shield/{ussd,ussd-handler}.ts`, `app/api/shield/ussd/` |
+| USSD menu for phones without data, with a phone on the website to try it | `lib/shield/{ussd,ussd-handler}.ts`, `app/api/shield/ussd/`, `app/shield/ussd/` |
 | Database tables with CHECK constraints | `prisma/migrations/20261215000000_shield` |
 | Sentry scrubbing, consent-gated PostHog, health version, request-size limits | `lib/notify/sentry.ts`, `lib/http/body.ts`, `app/api/health/` |
 
@@ -197,7 +201,7 @@ Never commit keys. `.env` files are ignored by git.
 
 | Suite | Count | Where it runs |
 |---|---|---|
-| Unit (`npm run test:unit`, Vitest) | **434 tests**, 93 of them for Shield | Locally and in CI |
+| Unit (`npm run test:unit`, Vitest) | **435 tests**, 94 of them for Shield | Locally and in CI |
 | Integration (`npm run test:integration`, real Postgres) | **335 tests**, 29 of them for Shield | In CI, on a throwaway Postgres |
 | End to end (Playwright) | 2 tests for the older ProcureAI app | By hand; not re-run in the sprint |
 
@@ -216,15 +220,21 @@ See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
 | **Whisper large-v3-turbo** (on Groq) | Inside Shield: turning voice notes into text |
 | **Qwen** (on Groq) | Writing the held-out test chats, so Shield was not graded on its own author's examples |
 
-## Known limits
+## What going live needs
 
-- **Bank lookups on the live demo:** the demo uses the payment provider's test mode, which allows 3 live account lookups a
-  day. After that Shield says the bank could not be checked and judges on everything else.
-- **USSD:** the handler is deployed and answers USSD requests, but it has no public short code yet.
-- **Prices:** the index is small, was researched online on 15 December 2026, and is not a market survey. It has no prices
-  recorded in person yet.
-- **Clever scammers:** a chat can be written with no warning signs at all. That is why Shield also checks the account, the
-  price and past reports.
+- **Bank lookups:** the bank check works today. The demo runs on the payment provider's test mode, which allows 3 lookups of real
+  accounts a day (the test account has no limit). Live keys remove that. When the bank can't be asked, Shield says so.
+- **USSD:** the menu runs on the website and behind a network callback. A public short code has to be bought from the networks.
+- **Prices:** the index was researched online on 15 December 2026. Prices recorded in person come next.
+- **Clever scammers:** a chat can be written with no warning signs at all. That is why Shield also checks the account, the price and
+  past reports, and never calls a vendor safe.
+
+## Beyond Calabar
+
+Nothing in Shield is tied to one city. The tricks, English and Pidgin are the same across Nigeria, the bank check covers Nigerian
+banks, and prices carry the place they came from, so a new state is new data, not new code. Buyers use it free. Marketplaces,
+banks and delivery companies can add the same check through the API. It leads into ProcureAI, which is designed to hold a buyer's
+money until the goods arrive.
 
 ## What is next
 

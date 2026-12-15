@@ -753,3 +753,15 @@ table.blog-table { display: block; border-collapse: collapse; }
 .shield-read { white-space: pre-wrap; font: 400 14px/1.5 var(--font-mono); background: var(--paper); padding: 12px; border-radius: 8px; }
 .shield-report { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--hairline); border-radius: 16px; }
 @media (max-width: 640px) { .shield-form { padding: 20px; } .field-row { grid-template-columns: 1fr; } }
+
+.ussd { width: min(320px, 100%); margin: 0 auto; padding: 22px 20px 26px; border-radius: 36px; background: var(--ink); display: grid; gap: 14px; box-shadow: 0 24px 60px rgb(0 0 0 / 0.18); }
+.ussd-screen { min-height: 236px; padding: 16px; border-radius: 12px; background: #d7e4c4; color: #16210d; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 var(--font-mono); }
+.ussd-input { height: 46px; padding: 0 14px; border: 0; border-radius: 10px; background: #d7e4c4; color: #16210d; font: 600 18px/1 var(--font-mono); letter-spacing: 0.06em; }
+.ussd-input:disabled { opacity: 0.45; }
+.ussd-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ussd-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ussd button { min-height: 46px; border: 0; border-radius: 12px; background: #34352f; color: #fff; font: 600 18px/1 var(--font-body); cursor: pointer; }
+.ussd button:disabled { opacity: 0.5; cursor: default; }
+.ussd button:focus-visible, .ussd-input:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ussd .ussd-go { background: var(--green); }
+.ussd .ussd-end { background: var(--red); }
