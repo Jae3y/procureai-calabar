@@ -115,7 +115,7 @@ describe("shared demo · /api/health", () => {
   it("tells anyone up/down; the balance and details only the admin", async () => {
     const { GET } = await import("@/app/api/health/route");
     const anon = (await (await GET(new Request("http://localhost:3000/api/health"))).json()) as Record<string, unknown>;
-    expect(anon).toEqual({ status: "ok", db: { ok: true }, kora: { ok: true } });
+    expect(anon).toEqual({ status: "ok", version: expect.any(String), db: { ok: true }, kora: { ok: true } });
     const admin = (await (await GET(new Request("http://localhost:3000/api/health", { headers: bearer }))).json()) as { kora: { available: string } };
     expect(admin.kora.available).toBe("₦10,000,000");
   });
