@@ -133,7 +133,7 @@ function notFound(bankName: string | null): Signal {
   };
 }
 
-export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp" | "ussd", opts: { aiDeadlineMs?: number } = {}): Promise<ShieldResult> {
+export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp" | "ussd" | "api", opts: { aiDeadlineMs?: number } = {}): Promise<ShieldResult> {
   const checked = { ai: false, bank: false, registry: false, prices: false, screenshot: false, voiceNote: false };
   const parts: string[] = [];
   if (input.chatText?.trim()) parts.push(input.chatText.trim().slice(0, 8_000));
