@@ -28,7 +28,7 @@ const EXAMPLES: Array<{ label: string; text: string; account?: string; vendor?: 
   },
   {
     label: "Account in another name",
-    text: "Vendor: Mama Ruth Foods, Watt Market. Your 2 bags of rice are ready. Pay into the account I sent you and I will call the driver.",
+    text: "Vendor: Mama Ruth Foods, Watt Market. Your 2 bags of rice are ready.\nBuyer: Can I pay on delivery?\nVendor: Yes, check the bags first, then transfer to the account I sent you.",
     account: PRACTICE_ACCOUNT.number,
     vendor: "Mama Ruth Foods",
   },

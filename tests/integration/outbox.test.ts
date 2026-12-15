@@ -8,8 +8,9 @@ import { useKoraDouble } from "../helpers/kora";
 
 const double = useKoraDouble();
 
+// Stamped with this process's clock, the one the worker compares with: the database's clock can run a few ms ahead.
 async function makeDue() {
-  await db().$executeRaw`UPDATE "Outbox" SET "nextAttemptAt" = now() WHERE "doneAt" IS NULL`;
+  await db().$executeRaw`UPDATE "Outbox" SET "nextAttemptAt" = ${new Date()} WHERE "doneAt" IS NULL`;
 }
 
 describe("outbox worker", () => {
