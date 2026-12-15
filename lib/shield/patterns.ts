@@ -32,8 +32,8 @@ export const PATTERNS: readonly Pattern[] = [
   P("asks_for_otp_or_pin", /\b(\d|three|four) (digits|numbers)\b[^.!?\n]{0,15}\bback\b/i, NEVER_ASKS),
 
   // Full payment before delivery.
-  P("full_payment_upfront", /\b(full|complete|total|100\s?%)\s*(payment|pay|amount|money)\b.{0,40}\b(before|first|upfront|up front|in advance)\b/i, NOT_NEEDED),
   P("full_payment_upfront", /\b(pay|send|transfer)\s+(the\s+)?(full|complete|total|whole|all the)\s+(money|amount|payment)\b/i, NOT_NEEDED),
+  P("full_payment_upfront", /\b(full|complete|total|100\s?%)\s*(payment|pay|amount|money)\b.{0,40}\b(before|first|upfront|up front|in advance)\b/i, NOT_NEEDED),
   P("full_payment_upfront", /\b(pay|send|transfer)\s+(the\s+)?(money\s+)?first\b.{0,40}\b(before|then)\b.{0,30}\b(i|we|go)\b.{0,15}\b(send|ship|deliver|dispatch|bring)\b/i, NOT_NEEDED),
   P("full_payment_upfront", /\bno (pay|payment) on delivery\b|\bwe don'?t do (pay(ment)? on delivery|pod)\b|\bi no (dey )?do (pay(ment)? on delivery|pod)\b/i),
   P("full_payment_upfront", /\bmake you (pay|send( the)? money) first\b/i),

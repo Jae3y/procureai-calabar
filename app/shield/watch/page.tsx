@@ -4,7 +4,7 @@ import { SiteShell } from "@/components/site-shell";
 import { pageAccount } from "@/lib/http/page-auth";
 import { log } from "@/lib/log";
 import { pageMetadata } from "@/lib/seo";
-import { buildWatch, type WatchData } from "@/lib/shield/watch";
+import { recentWatch, type WatchData } from "@/lib/shield/watch";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export default async function ScamWatchPage() {
   const signedIn = Boolean(await pageAccount());
   let data: WatchData | null = null;
   try {
-    data = await buildWatch();
+    data = await recentWatch();
   } catch (err) {
     log.error({ err }, "shield watch: could not read the report tables");
   }
@@ -33,8 +33,8 @@ export default async function ScamWatchPage() {
         <p className="eyebrow">ProcureAI Shield</p>
         <h1 className="shield-h2" style={{ fontSize: "clamp(28px, 4vw, 40px)" }}>Scam watch</h1>
         <p className="note">
-          What buyers have reported to Shield, counted live. Reports are unconfirmed until reviewed, and account numbers and names are
-          always masked.
+          The tricks Shield finds in real checks, and the accounts buyers have reported. Reports are unconfirmed until reviewed, and
+          account numbers and names are always masked.
         </p>
         {data === null ? (
           <p className="shield-error">Scam watch is not available right now. Please try again in a few minutes.</p>
@@ -54,6 +54,31 @@ export default async function ScamWatchPage() {
 function WatchBody({ data }: { data: WatchData }) {
   return (
     <>
+      <h2 className="shield-h2">Tricks Shield finds most often</h2>
+      {data.patterns.length === 0 ? (
+        <p className="note">
+          {data.patternSampleSize === 0 ? "Shield has not checked any vendors yet, so there is nothing to count." : "None of the checks so far showed one of the known tricks."}
+        </p>
+      ) : (
+        <>
+          <ol className="shield-bars">
+            {data.patterns.map((p) => (
+              <li key={p.id}>
+                <span>{p.label}</span>
+                <strong>
+                  {num(p.checks)} of {num(data.patternSampleSize)}
+                </strong>
+                <span className="shield-bar" aria-hidden="true">
+                  <span style={{ width: `${Math.round(p.share * 100)}%` }} />
+                </span>
+              </li>
+            ))}
+          </ol>
+          <p className="note">
+            Counted over the {num(data.patternSampleSize)} most recent checks. Of {num(data.totalChecks)} checks in all, {num(data.highRiskChecks)} were rated high risk.
+          </p>
+        </>
+      )}
       {data.totalReports === 0 ? (
         <section className="shield-report" aria-label="No reports yet">
           <h2 className="shield-h2">No scam reports yet</h2>
@@ -92,26 +117,6 @@ function WatchBody({ data }: { data: WatchData }) {
               </li>
             ))}
           </ul>
-        </>
-      )}
-
-      <h2 className="shield-h2">Tricks Shield finds most often</h2>
-      {data.patterns.length === 0 ? (
-        <p className="note">
-          {data.patternSampleSize === 0 ? "Shield has not checked any vendors yet, so there is nothing to count." : "None of the checks so far showed one of the known tricks."}
-        </p>
-      ) : (
-        <>
-          <ol className="shield-advice">
-            {data.patterns.map((p) => (
-              <li key={p.id}>
-                {p.label}: <strong>{num(p.checks)}</strong> of {num(data.patternSampleSize)} checks ({Math.round(p.share * 100)}%)
-              </li>
-            ))}
-          </ol>
-          <p className="note">
-            Counted over the {num(data.patternSampleSize)} most recent checks. Of {num(data.totalChecks)} checks in all, {num(data.highRiskChecks)} were rated high risk.
-          </p>
         </>
       )}
       <p className="note">Updated {day(data.generatedAt)}.</p>

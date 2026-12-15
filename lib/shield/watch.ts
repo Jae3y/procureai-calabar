@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { memoFor } from "./memo";
 import type { SignalId } from "./types";
 
 /**
@@ -93,8 +94,13 @@ function channelOf(c: string): WatchReport["channel"] {
 export async function buildWatch(now: Date = new Date()): Promise<WatchData> {
   const live = { status: { not: "REJECTED" as const } };
   const since = new Date(now.getTime() - 30 * DAY_MS);
-  const [reports, totalChecks, highRiskChecks, sample, recent, lost] = await Promise.all([
-    db().scamReport.findMany({ where: live, select: { accountNumber: true, status: true, createdAt: true } }),
+  const [[reports], totalChecks, highRiskChecks, sample, recent, lost] = await Promise.all([
+    db().$queryRaw<Array<{ reports: number; recent: number; accounts: number; confirmed: number }>>`
+      SELECT count(*)::int AS "reports",
+             count(*) FILTER (WHERE "createdAt" >= ${since})::int AS "recent",
+             count(DISTINCT "accountNumber")::int AS "accounts",
+             count(DISTINCT "accountNumber") FILTER (WHERE "status" = 'CONFIRMED')::int AS "confirmed"
+      FROM "ScamReport" WHERE "status" <> 'REJECTED'`,
     db().shieldCheck.count(),
     db().shieldCheck.count({ where: { level: "high_risk" } }),
     db().shieldCheck.findMany({ orderBy: { createdAt: "desc" }, take: PATTERN_SAMPLE, select: { signals: true } }),
@@ -107,20 +113,16 @@ export async function buildWatch(now: Date = new Date()): Promise<WatchData> {
     db().scamReport.aggregate({ where: live, _sum: { amountLostNaira: true } }),
   ]);
 
-  const confirmed = new Set<string>();
-  const all = new Set<string>();
-  for (const r of reports) {
-    all.add(r.accountNumber);
-    if (r.status === "CONFIRMED") confirmed.add(r.accountNumber);
-  }
+  const accounts = reports?.accounts ?? 0;
+  const confirmed = reports?.confirmed ?? 0;
 
   return {
     generatedAt: now.toISOString(),
-    reportedAccounts: all.size,
-    confirmedAccounts: confirmed.size,
-    unconfirmedAccounts: all.size - confirmed.size,
-    totalReports: reports.length,
-    reportsLast30Days: reports.filter((r) => r.createdAt >= since).length,
+    reportedAccounts: accounts,
+    confirmedAccounts: confirmed,
+    unconfirmedAccounts: accounts - confirmed,
+    totalReports: reports?.reports ?? 0,
+    reportsLast30Days: reports?.recent ?? 0,
     selfReportedLossNaira: lost._sum.amountLostNaira ?? 0,
     totalChecks,
     highRiskChecks,
@@ -138,3 +140,6 @@ export async function buildWatch(now: Date = new Date()): Promise<WatchData> {
     })),
   };
 }
+
+/** The same numbers for public pages, at most 30 seconds old. */
+export const recentWatch = memoFor(process.env.VITEST === "true" ? 0 : 30_000, () => buildWatch());

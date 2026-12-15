@@ -197,7 +197,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
         </p>
       </section>
 
-      <div ref={resultRef}>{result ? <ShieldVerdict result={result} /> : null}</div>
+      <div ref={resultRef} className="shield-anchor">{result ? <ShieldVerdict result={result} /> : null}</div>
 
       <p className="note">
         <Link href="/shield/watch">Scam watch: the tricks Shield finds most</Link> · <Link href="/shield/accuracy">How accurate is Shield?</Link> ·{" "}
@@ -340,10 +340,13 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
           if (err instanceof DOMException && err.name === "AbortError") return;
         }
       }
-      await navigator.clipboard.writeText(`${text} ${current.url}`);
-      setCopied(true);
+      // The link is already on the page, so copying must not hold the button: a browser may sit on a permission prompt.
+      void navigator.clipboard.writeText(`${text} ${current.url}`).then(
+        () => setCopied(true),
+        () => setProblem("Couldn't copy the link. Select the address and copy it by hand."),
+      );
     } catch {
-      setProblem("Couldn't copy the link. Select the address and copy it by hand.");
+      setProblem("Couldn't make the link. Try again in a moment.");
     } finally {
       setBusy(false);
     }
@@ -412,7 +415,7 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
       <div className="shield-actions">
         {canShare ? (
           <button type="button" className="btn-2" disabled={busy} onClick={() => void share()}>
-            {copied ? "Link copied" : busy ? "Making the link…" : result.level === "high_risk" || result.level === "caution" ? "Share this warning" : "Share this result"}
+            {copied ? "Link copied" : busy ? "Making the link…" : link ? "Copy the link again" : result.level === "high_risk" || result.level === "caution" ? "Share this warning" : "Share this result"}
           </button>
         ) : null}
         <Link href="/buy" className="btn btn-sm">

@@ -5,7 +5,7 @@ import { log } from "@/lib/log";
 import { pageAccount } from "@/lib/http/page-auth";
 import { isProviderError, payments } from "@/lib/payments";
 import { pageMetadata } from "@/lib/seo";
-import { shieldStats } from "@/lib/shield/registry";
+import { recentShieldStats } from "@/lib/shield/registry";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +25,7 @@ export default async function ShieldPage() {
     if (!isProviderError(err)) throw err;
     log.warn({ err: err.message }, "shield: bank list unavailable; the page works without the picker");
   }
-  const stats = await shieldStats().catch(() => null);
+  const stats = await recentShieldStats().catch(() => null);
   return (
     <SiteShell signedIn={signedIn}>
       <div className="account-narrow shield-page">

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { memoFor } from "./memo";
 import { DomainError } from "@/lib/domain/errors";
 import type { Signal } from "./types";
 
@@ -93,7 +94,10 @@ export async function shieldStats(): Promise<{ checks: number; highRisk: number;
   const [checks, highRisk, accounts] = await Promise.all([
     db().shieldCheck.count(),
     db().shieldCheck.count({ where: { level: "high_risk" } }),
-    db().scamReport.findMany({ where: { status: { not: "REJECTED" } }, distinct: ["accountNumber"], select: { accountNumber: true } }),
+    db().$queryRaw<Array<{ n: number }>>`SELECT count(DISTINCT "accountNumber")::int AS "n" FROM "ScamReport" WHERE "status" <> 'REJECTED'`,
   ]);
-  return { checks, highRisk, reportedAccounts: accounts.length };
+  return { checks, highRisk, reportedAccounts: accounts[0]?.n ?? 0 };
 }
+
+/** The same counts for the public page, at most 30 seconds old. */
+export const recentShieldStats = memoFor(process.env.VITEST === "true" ? 0 : 30_000, shieldStats);

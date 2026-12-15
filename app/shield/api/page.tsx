@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { ApiTryIt } from "@/components/shield-api-try";
 import { SiteShell } from "@/components/site-shell";
 import { pageAccount } from "@/lib/http/page-auth";
 import { pageMetadata } from "@/lib/seo";
-import { CURL_EXAMPLE, DOCS_BASE_URL, ERROR_EXAMPLE, JS_EXAMPLE, PREFLIGHT_EXAMPLE } from "@/lib/shield/api/examples";
+import { CURL_EXAMPLE, DOCS_BASE_URL, ERROR_EXAMPLE, EXAMPLE_REQUEST, JS_EXAMPLE, PREFLIGHT_EXAMPLE } from "@/lib/shield/api/examples";
 import { MAX_BODY_BYTES, MAX_CHAT_CHARS } from "@/lib/shield/api/schema";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function ShieldApiPage() {
   const signedIn = Boolean(await pageAccount());
   return (
     <SiteShell signedIn={signedIn}>
-      <article className="account-narrow legal">
+      <article className="account-narrow legal" style={{ maxWidth: 760 }}>
         <h1 className="account-title">Shield API</h1>
         <p className="note">Version 1. Free, no API key. Built for the TCC Hackathon 2026.</p>
         <p>
@@ -47,6 +48,12 @@ export default async function ShieldApiPage() {
         <p>
           A result of <code>no_red_flags</code> means nothing alarming was found. It is never a promise that a vendor is safe.
         </p>
+
+        <section>
+          <h2>Try it now</h2>
+          <p>This sends a real request to the live API and shows exactly what it returns.</p>
+          <ApiTryIt example={EXAMPLE_REQUEST} />
+        </section>
 
         <section>
           <h2>Check a vendor</h2>

@@ -707,7 +707,13 @@ main:focus { outline: none; }
 .link-button { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 
 /* ── ProcureAI Shield (TCC Hackathon 2026 sprint) ─────────────────────────────────────────────── */
-.shield-page { max-width: 760px; }
+.shield-page { max-width: 760px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.shield-page > .shield-h2 { margin-top: 24px; }
+.shield-page > p, .shield-page > h1 { margin: 0; }
+.shield-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.shield-bars li { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font: 400 17px/1.4 var(--font-body); }
+.shield-bar { grid-column: 1 / -1; height: 10px; border-radius: 999px; background: var(--hairline); overflow: hidden; }
+.shield-bar > span { display: block; height: 100%; border-radius: 999px; background: var(--red); }
 .shield { display: grid; gap: 40px; }
 .shield-intro { display: grid; gap: 16px; }
 .shield-form { display: grid; gap: 24px; padding: 28px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--surface); }
@@ -715,7 +721,9 @@ main:focus { outline: none; }
 .shield-file { font: 400 15px/1.4 var(--font-body); min-height: 44px; }
 .shield-more summary { cursor: pointer; font: 500 16px/1.4 var(--font-body); min-height: 44px; display: flex; align-items: center; }
 .shield-error { margin: 0; color: var(--red); font: 500 16px/1.4 var(--font-body); }
-.shield-result { display: grid; gap: 24px; scroll-margin-top: 96px; animation: chipIn 600ms var(--ease-resolve) both; }
+.shield-anchor { scroll-margin-top: 96px; }
+.shield-anchor:empty { display: none; }
+.shield-result { display: grid; gap: 24px; animation: chipIn 600ms var(--ease-resolve) both; }
 .shield-banner { display: grid; gap: 8px; padding: 24px 28px; border-radius: 16px; }
 .shield-banner-label { font: 600 13px/1 var(--font-body); text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.9; }
 .shield-banner-head { font: 600 clamp(26px, 3vw, 36px)/1.1 var(--font-display); letter-spacing: -0.03em; }
