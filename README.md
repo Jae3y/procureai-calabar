@@ -237,7 +237,8 @@ See the [latest CI runs](https://github.com/Jae3y/procureai-shield/actions).
 | Tool | What for |
 |---|---|
 | **Claude Code** (Anthropic) | Writing, testing and reviewing the code, collecting the published prices, CI and deployment. Jackson set the product, scope and decisions |
-| **Claude Haiku 5.5** (Anthropic, through an OpenAI-compatible gateway) | Inside Shield: reading chats and screenshots. Finds facts only, as described above |
+| **Claude Haiku 5.5** (Anthropic, through the xKiro gateway) | Inside Shield: reading chats and screenshots. Finds facts only, as described above |
+| **GPT-6 Luna** (OpenAI, through the xKiro gateway) | In the buying flow that existed before the sprint: reading the request and vendors' replies, and ranking quotes |
 | **Gemini Flash** (Google) | Inside Shield: the backup reader |
 | **Whisper large-v3-turbo** (on Groq) | Inside Shield: turning voice notes into text |
 | **Qwen** (on Groq) | Writing the held-out test chats, so Shield was not graded on its own author's examples |
