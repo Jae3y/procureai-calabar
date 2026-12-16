@@ -196,8 +196,8 @@ name-matching helper. Background: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) a
 Needs Node 22+ and Docker (for Postgres).
 
 ```bash
-git clone https://github.com/Jae3y/procureai-calabar.git
-cd procureai-calabar
+git clone https://github.com/Jae3y/procureai-shield.git
+cd procureai-shield
 npm install
 npm run db:up                  # Postgres in Docker on port 5434
 npx prisma migrate deploy
@@ -228,7 +228,7 @@ Never commit keys. `.env` files are ignored by git.
 | End to end (Playwright) | 2 tests for the older ProcureAI app | By hand; not re-run in the sprint |
 
 Also in CI: `tsc --noEmit`, ESLint, and `npm run verify:banned` (no TODO/FIXME, empty catch or `any`).
-See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
+See the [latest CI runs](https://github.com/Jae3y/procureai-shield/actions).
 
 **The integration tests empty every table. Never point them at a database you care about.**
 

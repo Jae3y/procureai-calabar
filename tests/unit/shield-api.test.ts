@@ -197,10 +197,10 @@ describe("CORS and the other methods", () => {
 
 describe("OpenAPI document", () => {
   it("is OpenAPI 3.1, uses the request's origin, and describes every response the handler can send", async () => {
-    const res = await openapiGet(new Request("https://procureai-calabar.vercel.app/api/v1/openapi.json"));
+    const res = await openapiGet(new Request("https://shield.procureai.com.ng/api/v1/openapi.json"));
     const doc = await res.json();
     expect(doc.openapi).toBe("3.1.0");
-    expect(doc.servers[0].url).toBe("https://procureai-calabar.vercel.app");
+    expect(doc.servers[0].url).toBe("https://shield.procureai.com.ng");
     const responses = Object.keys(doc.paths["/api/v1/shield/check"].post.responses).sort();
     expect(responses).toEqual(["200", "400", "413", "415", "422", "429", "500", "503"]);
   });

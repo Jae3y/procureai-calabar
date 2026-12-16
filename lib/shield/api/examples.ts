@@ -1,7 +1,7 @@
 import { CheckRequest } from "./schema";
 
 /** The deployment the documentation examples call. */
-export const DOCS_BASE_URL = "https://procureai-calabar.vercel.app";
+export const DOCS_BASE_URL = "https://shield.procureai.com.ng";
 
 /** A request body used in the docs. A test checks that it passes the real schema, so the examples cannot drift. */
 export const EXAMPLE_REQUEST = {

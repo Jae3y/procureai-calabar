@@ -53,7 +53,7 @@ export default async function AccuracyPage() {
         </p>
         <p className="note">
           Measured on {accuracy.measuredOn} with {accuracy.model}. Every chat and the scoring code are in the{" "}
-          <a href="https://github.com/Jae3y/procureai-calabar/blob/main/data/shield-benchmark.json">public repository</a>, so anyone can run it again.
+          <a href="https://github.com/Jae3y/procureai-shield/blob/main/data/shield-benchmark.json">public repository</a>, so anyone can run it again.
         </p>
         <div className="shield-actions">
           <Link href="/shield" className="btn btn-sm">
