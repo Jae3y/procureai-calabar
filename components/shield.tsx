@@ -7,6 +7,7 @@ import { BankPicker } from "./vendor-join";
 import { PRACTICE_ACCOUNT } from "@/lib/shield/practice";
 import { safeReply } from "@/lib/shield/reply";
 import { POINTS } from "@/lib/shield/verdict";
+import { audioTypeFor } from "@/lib/shield/audio-type";
 import type { ShieldResult, Signal, VerdictLevel } from "@/lib/shield/types";
 
 /**
@@ -91,8 +92,7 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
     setError(null);
     if (!file) return setAudio(null);
     if (file.size > 3_000_000) return setError("That voice note is too long. Voice notes up to about 3 minutes work.");
-    // Chat apps export voice notes as .opus, which browsers often report with no type.
-    const type = file.type || (/\.(opus|ogg)$/i.test(file.name) ? "audio/ogg" : /\.m4a$/i.test(file.name) ? "audio/mp4" : "");
+    const type = audioTypeFor(file.type, file.name);
     setAudio({ type, base64: await fileToBase64(file), filename: file.name.replace(/\.opus$/i, ".ogg") });
   }
 
