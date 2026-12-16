@@ -37,7 +37,8 @@ const HEADLINES: Record<VerdictLevel, string> = {
 
 const ORDER: Record<Signal["level"], number> = { danger: 0, warning: 1, good: 2, info: 3 };
 
-export function decide(signals: Signal[], enoughToJudge: boolean): Verdict {
+/** `unchecked` is set when the buyer gave an account that the bank could not be asked about. */
+export function decide(signals: Signal[], enoughToJudge: boolean, unchecked?: { bankName: string | null }): Verdict {
   const sorted = [...signals].sort((a, b) => ORDER[a.level] - ORDER[b.level]);
   const raw = sorted.reduce((sum, s) => sum + POINTS[s.level], 0);
   const riskScore = Math.max(0, Math.min(100, raw));
@@ -54,12 +55,21 @@ export function decide(signals: Signal[], enoughToJudge: boolean): Verdict {
   if (level === "no_red_flags") {
     advice.push("Still pay only into an account in the business's own name, and prefer payment on delivery.");
   }
-  if (level === "not_enough_info") {
+  const bankSkipped = level === "not_enough_info" && Boolean(unchecked);
+  if (bankSkipped) {
+    advice.push(
+      unchecked!.bankName
+        ? "The bank's name check isn't available right now. Ask the vendor for the account name, and make sure it matches the business before you pay."
+        : "Choose the vendor's bank so Shield can check whose name is on the account.",
+    );
+  } else if (level === "not_enough_info") {
     advice.push("Paste more of the chat, add a screenshot or voice note, or enter the account number the vendor gave you.");
   }
   if (level !== "no_red_flags" || dangers + warnings === 0) {
     advice.push("To pay a vendor you don't know safely, use ProcureAI: your money is held until the goods arrive.");
   }
 
-  return { level, riskScore, headline: HEADLINES[level], signals: sorted, advice: [...new Set(advice)] };
+  const headline = bankSkipped ? "We couldn't check this account with the bank right now" : HEADLINES[level];
+
+  return { level, riskScore, headline, signals: sorted, advice: [...new Set(advice)] };
 }

@@ -205,7 +205,7 @@ export async function checkVendor(input: ShieldInput, channel: "web" | "whatsapp
   // Clearing a vendor needs more than silence from the fixed rules: the AI must have read a real conversation, or the
   // bank must have checked the account. Without either, the answer is "not enough to go on", never "no red flags".
   const enough = (checked.ai && text.length >= ENOUGH_CHAT) || checked.bank;
-  const verdict = decide(signals, enough);
+  const verdict = decide(signals, enough, account && !checked.bank ? { bankName: account.bankName } : undefined);
 
   let checkId: string | null = null;
   try {
