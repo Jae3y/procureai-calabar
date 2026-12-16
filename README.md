@@ -33,7 +33,8 @@ ProcureAI takes a purchase from a sentence to a delivery:
 5. **Prove it.** Every purchase ends in a record showing every naira in and out.
 
 This part existed before the sprint. Payments run in the provider's test mode, so no real money moves.
-[Try a test purchase](https://procureai-calabar.vercel.app/demo).
+[Try a test purchase](https://procureai-calabar.vercel.app/demo): each test transfer confirms by itself in about a minute. On this demo site the vendors are samples and their checks are
+simulated, and marked that way. Test payouts depend on the provider's sandbox; on 16 December it was leaving them "processing".
 
 ## Shield, built in this sprint
 
