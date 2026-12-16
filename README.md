@@ -2,8 +2,8 @@
 
 **DEC TCC Hackathon 2026 · Calabar Tech Community · "Solve Local Problems with Global Solutions"**
 
-**Try it: [procureai-calabar.vercel.app](https://procureai-calabar.vercel.app)** · new in this sprint:
-**[ProcureAI Shield, the free scam check](https://procureai-calabar.vercel.app/shield)** (no sign-up)
+**Try it: [shield.procureai.com.ng](https://shield.procureai.com.ng)** · new in this sprint:
+**[ProcureAI Shield, the free scam check](https://shield.procureai.com.ng/shield)** (no sign-up)
 
 Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
 
@@ -33,8 +33,9 @@ ProcureAI takes a purchase from a sentence to a delivery:
 5. **Prove it.** Every purchase ends in a record showing every naira in and out.
 
 This part existed before the sprint. Payments run in the provider's test mode, so no real money moves.
-[Try a test purchase](https://procureai-calabar.vercel.app/demo): each test transfer confirms by itself in about a minute. On this demo site the vendors are samples and their checks are
-simulated, and marked that way. Test payouts depend on the provider's sandbox; on 16 December it was leaving them "processing".
+[Try a test purchase](https://shield.procureai.com.ng/demo): each test transfer confirms by itself in about a minute. On this demo site the vendors are samples and their checks are
+simulated, and marked that way. Since 16 December the provider's sandbox leaves test payouts on "processing", so after 30 seconds the
+demo completes them itself and says so on the order and on the record. That code only runs on a demo site with a test key.
 
 ## Shield, built in this sprint
 
@@ -47,7 +48,7 @@ verdicts: **High risk**, **Be careful**, **No red flags found** or **Not enough 
 | Check | How |
 |---|---|
 | Scam tactics in the chat | Fixed rules in English and Nigerian Pidgin, plus an AI reader for messy chats. Only the vendor's words count, never the buyer's |
-| Who owns the account | The bank's own record of the account holder, compared with the vendor's name |
+| Who owns the account | The bank's own record of the account holder, compared with the vendor's name. If the bank can't be asked, the number's check digit (the Central Bank's NUBAN rule) still catches most invented numbers at six large banks |
 | Has the account been reported? | A community scam registry. One report per person per account, reviewed before it counts as confirmed |
 | Is the price believable? | The Fair Price Index: 52 published, dated prices |
 
@@ -60,16 +61,16 @@ Every verdict shows its work:
 
 ## 60-second tour
 
-1. Open [/shield](https://procureai-calabar.vercel.app/shield), tap the **phone deal** example, then **Check this vendor**.
+1. Open [/shield](https://shield.procureai.com.ng/shield), tap the **phone deal** example, then **Check this vendor**.
 2. Read the highlighted chat and the points beside each reason. Copy the reply.
 3. Tap the **rice** example. An honest vendor gets "No red flags found".
 4. Tap **Account in another name**. Shield asks the bank who owns the account, and it isn't the vendor. (It uses the payment
    provider's test account, which belongs to nobody.)
-5. Open [/shield/ussd](https://procureai-calabar.vercel.app/shield/ussd) and dial. This is the menu a basic phone gets, running the
+5. Open [/shield/ussd](https://shield.procureai.com.ng/shield/ussd) and dial. This is the menu a basic phone gets, running the
    same checks.
-6. Open [/shield/watch](https://procureai-calabar.vercel.app/shield/watch) for the tricks Shield finds most.
-7. Open [/shield/api](https://procureai-calabar.vercel.app/shield/api) and press **Send request** to call the public API.
-8. Open [/shield/accuracy](https://procureai-calabar.vercel.app/shield/accuracy) for the measured results, mistakes included.
+6. Open [/shield/watch](https://shield.procureai.com.ng/shield/watch) for the tricks Shield finds most.
+7. Open [/shield/api](https://shield.procureai.com.ng/shield/api) and press **Send request** to call the public API.
+8. Open [/shield/accuracy](https://shield.procureai.com.ng/shield/accuracy) for the measured results, mistakes included.
 
 ## How accurate it is
 
@@ -220,7 +221,7 @@ Never commit keys. `.env` files are ignored by git.
 
 | Suite | Count | Where it runs |
 |---|---|---|
-| Unit (`npm run test:unit`, Vitest) | **435 tests**, 94 of them for Shield | Locally and in CI |
+| Unit (`npm run test:unit`, Vitest) | **455 tests**, 110 of them for Shield | Locally and in CI |
 | Integration (`npm run test:integration`, real Postgres) | **335 tests**, 29 of them for Shield | In CI, on a throwaway Postgres |
 | End to end (Playwright) | 2 tests for the older ProcureAI app | By hand; not re-run in the sprint |
 
@@ -243,7 +244,8 @@ See the [latest CI runs](https://github.com/Jae3y/procureai-calabar/actions).
 
 - **Payments:** buying runs in the payment provider's test mode. Real purchases need its live approval.
 - **Bank lookups:** the bank check works today. The demo runs on the payment provider's test mode, which allows 3 lookups of real
-  accounts a day (the test account has no limit). Live keys remove that. When the bank can't be asked, Shield says so.
+  accounts a day (the test account has no limit). Live keys remove that. When the bank can't be asked, Shield says so
+  and checks the number itself.
 - **USSD:** the menu runs on the website and behind a network callback. A public short code has to be bought from the networks.
 - **Prices:** the index was researched online on 15 December 2026. Prices recorded in person come next.
 - **Clever scammers:** a chat can be written with no warning signs at all. That is why Shield also checks the account, the price and

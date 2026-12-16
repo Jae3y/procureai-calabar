@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ShieldChecker } from "@/components/shield";
 import { SiteShell } from "@/components/site-shell";
+import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { pageAccount } from "@/lib/http/page-auth";
 import { isProviderError, payments } from "@/lib/payments";
@@ -29,7 +30,7 @@ export default async function ShieldPage() {
   return (
     <SiteShell signedIn={signedIn}>
       <div className="account-narrow shield-page">
-        <ShieldChecker banks={banks} stats={stats} />
+        <ShieldChecker banks={banks} testBank={!env().PAYSTACK_SECRET_KEY?.startsWith("sk_live_")} stats={stats} />
       </div>
     </SiteShell>
   );

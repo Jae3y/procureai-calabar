@@ -227,6 +227,9 @@ export function HomePage({ signedIn = false, examples, hasBlog = false }: { sign
         <div className="header-in">
           <Logo />
           <nav className="home-nav" style={{ display: "flex", alignItems: "center", gap: "clamp(16px, 2.4vw, 36px)", font: "500 15px/1 var(--font-body)", whiteSpace: "nowrap" }}>
+            <Link href="/shield" className="btn-text nav-extra" style={{ textDecoration: "none" }}>
+              Check a vendor
+            </Link>
             <a href="#how" onClick={(e) => scrollToSection(e, "how")} className="btn-text nav-extra" style={{ textDecoration: "none" }}>
               How it works
             </a>
@@ -294,6 +297,9 @@ export function HomePage({ signedIn = false, examples, hasBlog = false }: { sign
             <div style={{ marginTop: 28, display: "inline-flex", border: "1.5px dashed var(--future)", borderRadius: 12, padding: "14px 20px", font: "500 14px/1.2 var(--font-mono)", color: "var(--muted)" }}>
               Buy from vendors you don&apos;t know yet. ProcureAI checks every one and pays them in two stages: a first part to start, the rest on delivery.
             </div>
+            <p style={{ margin: "20px 0 0", font: "500 17px/1.4 var(--font-body)" }}>
+              Already talking to a vendor? <Link href="/shield">Check them free with ProcureAI Shield</Link>
+            </p>
 
             <form
               onSubmit={handleSubmit}

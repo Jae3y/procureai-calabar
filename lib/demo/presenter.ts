@@ -33,7 +33,7 @@ export async function resetDemo(scenario: DemoScenario): Promise<{ requestId: st
   });
   await setSetting("payoutRoute", "SANDBOX_SUCCESS_033");
   await setSetting("suppressNextWebhook", "false");
-  const text = DEMO_SCENARIOS[scenario];
+  const text = DEMO_SCENARIOS[scenario]();
   const request = await createRequest({ rawText: text, buyerId: buyer.id });
   await inviteVendors(request.id);
   await deliverScriptedReplies(request.id);
@@ -63,7 +63,7 @@ export async function prepareShowcase(): Promise<void> {
   const buyer = await demoBuyer();
   const stages = ["awaiting", "held", "complete"] as const;
   for (const stage of stages) {
-    const request = await createRequest({ rawText: DEMO_SCENARIOS.short, buyerId: buyer.id });
+    const request = await createRequest({ rawText: DEMO_SCENARIOS.short(), buyerId: buyer.id });
     await inviteVendors(request.id);
     await deliverScriptedReplies(request.id);
     await verifyVendors(request.id);

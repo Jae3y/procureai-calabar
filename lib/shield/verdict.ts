@@ -25,6 +25,7 @@ const ADVICE: Partial<Record<SignalId, string>> = {
   refuses_inspection: "Ask to see the goods, a video call of the stock, or a shop address you can visit.",
   price_far_below_market: "A price far below the market is often bait. Ask why it is so cheap before paying anything.",
   price_above_market: "This price is above what the same item usually costs. Negotiate, or compare other vendors.",
+  account_number_invalid: "Check the number and the bank with the vendor, character by character. Don't pay until the bank shows you a name.",
   unconfirmed_reports: "Someone has reported this account, but the report is not confirmed yet. Be careful.",
 };
 

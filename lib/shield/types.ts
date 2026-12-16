@@ -24,6 +24,7 @@ export type SignalId =
   | "price_far_below_market"
   | "price_above_market"
   | "unconfirmed_reports"
+  | "account_number_invalid"
   // Good: evidence in the vendor's favour. Never enough on its own to call a vendor safe.
   | "pay_on_delivery"
   | "account_name_matches"
@@ -43,7 +44,7 @@ export type Signal = {
   /** Exactly the words that matched, as written in the chat, so the page can mark them. Always part of `evidence`'s passage. */
   match?: string;
   /** Where the signal came from, shown so the verdict is explainable. */
-  source: "chat" | "ai" | "bank" | "registry" | "prices";
+  source: "chat" | "ai" | "bank" | "registry" | "prices" | "number";
 };
 
 export type VerdictLevel = "high_risk" | "caution" | "no_red_flags" | "not_enough_info";

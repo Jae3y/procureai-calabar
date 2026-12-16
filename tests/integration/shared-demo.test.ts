@@ -3,7 +3,7 @@ import { POST as demoControls } from "@/app/api/admin/demo/route";
 import { POST as createRequestRoute } from "@/app/api/requests/route";
 import { GET as demoEntry } from "@/app/demo/route";
 import { db } from "@/lib/db";
-import { DEMO_BUYER, DEMO_REQUEST_TEXT } from "@/lib/demo/script";
+import { DEMO_BUYER, DEMO_SCENARIOS } from "@/lib/demo/script";
 import { openPayIn } from "@/lib/domain/payin";
 import { resetEnvCache } from "@/lib/env";
 import { buyerSessionCookie, isAdmin } from "@/lib/http/session";
@@ -80,8 +80,8 @@ describe("shared demo · every visitor is their own buyer", () => {
   it("two visitors from /buy get two buyers", async () => {
     const a = new FlowDriver();
     const b = new FlowDriver();
-    const ra = await a.call(createRequestRoute, "/api/requests", {}, { body: { text: DEMO_REQUEST_TEXT } });
-    const rb = await b.call(createRequestRoute, "/api/requests", {}, { body: { text: DEMO_REQUEST_TEXT } });
+    const ra = await a.call(createRequestRoute, "/api/requests", {}, { body: { text: DEMO_SCENARIOS.full() } });
+    const rb = await b.call(createRequestRoute, "/api/requests", {}, { body: { text: DEMO_SCENARIOS.full() } });
     expect([ra.status, rb.status]).toEqual([201, 201]);
     const [qa, qb] = await Promise.all([String(ra.body.id), String(rb.body.id)].map((id) => db().request.findUniqueOrThrow({ where: { id } })));
     expect(qa?.buyerId).not.toBe(qb?.buyerId);
@@ -91,7 +91,7 @@ describe("shared demo · every visitor is their own buyer", () => {
     const presenter = await db().buyer.create({ data: { ...DEMO_BUYER } });
     const visitor = await demoEntry(new Request("http://localhost:3000/demo"));
     expect(visitor.status).toBe(303);
-    expect(visitor.headers.get("location")).toBe(`http://localhost:3000/buy?text=${encodeURIComponent(DEMO_REQUEST_TEXT)}`);
+    expect(visitor.headers.get("location")).toBe(`http://localhost:3000/buy?text=${encodeURIComponent(DEMO_SCENARIOS.full())}`);
     expect(await db().buyer.count({ where: { email: DEMO_BUYER.email } })).toBe(2);
 
     const admin = await demoEntry(new Request("http://localhost:3000/demo", { headers: bearer }));

@@ -3,6 +3,7 @@ import { dailyPayoutCapKobo, payoutsInLastDay } from "./daily-limits";
 import { sellerGetsKobo } from "./fees";
 import type { Payout, PayoutRoute, PayoutStage } from "@/lib/generated/prisma/client";
 import { isProviderError, payments, providerFor, type PaymentProvider, type ProviderError } from "@/lib/payments";
+import { env } from "@/lib/env";
 import { log } from "@/lib/log";
 import { formatNaira, type Kobo, splitStages } from "@/lib/money";
 import { DomainError, NotFoundError, UnknownReferenceError } from "./errors";
@@ -358,7 +359,23 @@ export type PayoutOutcome = {
   message: string | null;
   feeKobo: Kobo | null;
   raw: unknown;
+  /** Set when the demo finished a test transfer that the provider's sandbox never finishes. Shown on the order. */
+  simulated?: true;
 };
+
+/** Kora's sandbox has left test payouts on "processing" for good since 16 December 2026. */
+/** On the order's timeline, and what stops its record claiming that every transfer was confirmed. */
+export const SIMULATED_NOTE = "test transfer, completed by this demo";
+
+const SANDBOX_STUCK_MS = 30_000;
+
+/**
+ * Whether the demo may finish this test transfer itself. Only on a demo site using a test key, where no money exists: env()
+ * refuses DEMO_MODE with a live key. The account that is meant to fail (035) is left alone.
+ */
+export function sandboxPayoutIsStuck(p: { demoMode: boolean; testKey: boolean; ageMs: number; bankCode: string }): boolean {
+  return p.demoMode && p.testKey && p.ageMs >= SANDBOX_STUCK_MS && p.bankCode !== "035";
+}
 
 /**
  * Applies Kora's answer about a payout under the order lock. PENDING → SUCCESS | FAILED exactly
@@ -400,7 +417,7 @@ export async function applyPayoutOutcome(reference: string, outcome: PayoutOutco
       await orderEvent(tx, order.id, {
         kind: "kora",
         title: "transfer.success",
-        detail: `${STAGE_LABEL[payout.stage]} to ${vendorName}`,
+        detail: `${STAGE_LABEL[payout.stage]} to ${vendorName}${outcome.simulated ? ` · ${SIMULATED_NOTE}` : ""}`,
         amountKobo: payout.amountKobo,
         koraReference: reference,
         signature,
@@ -465,6 +482,15 @@ export async function reconcilePayout(reference: string, cause: Cause, webhookSt
   }
   if (outcome.status === "processing" && webhookStatus) {
     outcome = { ...outcome, status: webhookStatus };
+  }
+  if (outcome.status === "processing") {
+    const stuck = sandboxPayoutIsStuck({
+      demoMode: env().DEMO_MODE,
+      testKey: providerFor(payout.provider).isTestMode,
+      ageMs: Date.now() - payout.createdAt.getTime(),
+      bankCode: payout.destinationBankCode,
+    });
+    if (stuck) outcome = { ...outcome, status: "success", simulated: true, raw: { simulated: true, reason: "sandbox left the transfer processing", provider: outcome.raw } };
   }
   return applyPayoutOutcome(reference, outcome, cause);
 }

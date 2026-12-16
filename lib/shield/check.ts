@@ -11,6 +11,7 @@ import { readChatWithAi } from "./ai";
 import { assessChat } from "./assess";
 import { expiringMap } from "./memo";
 import { findAccountNumbers, findBankHint } from "./patterns";
+import { fitsBank } from "./nuban";
 import { PRACTICE_ACCOUNT } from "./practice";
 import { registrySignal, registryStatus } from "./registry";
 import { decide, ENOUGH_CHAT } from "./verdict";
@@ -95,7 +96,7 @@ async function checkBank(accountNumber: string, bankCode: string | undefined, ba
   if (!code) return none; // the chat doesn't say which bank: nothing to look up
   const key = `${code}:${accountNumber}`;
   const known = ownerNames.get(key);
-  if (!known && !(await takeShieldLookup())) return { ...none, bankName };
+  if (!known && !(await takeShieldLookup())) return withoutTheBank(accountNumber, code, bankName);
   try {
     const resolvedName = known ?? ((await r.verifyBankAccount({ accountNumber, bankCode: code, consent: true })).data.accountName.trim() || null);
     if (resolvedName && !known) ownerNames.set(key, resolvedName);
@@ -136,8 +137,24 @@ async function checkBank(accountNumber: string, bankCode: string | undefined, ba
       return { ...none, bankName, checked: true, signal: notFound(bankName) };
     }
     log.warn({ kind: err.kind, err: err.message }, "shield: bank lookup unavailable");
-    return { ...none, bankName };
+    return withoutTheBank(accountNumber, code, bankName);
   }
+}
+
+/** The bank could not be asked. The number's own check digit can still show that it can't be an account at that bank. */
+function withoutTheBank(accountNumber: string, bankCode: string, bankName: string | null): BankOutcome {
+  const unasked: BankOutcome = { signal: null, bankName, resolvedName: null, checked: false };
+  if (fitsBank(accountNumber, bankCode) !== false) return unasked;
+  return {
+    ...unasked,
+    signal: {
+      id: "account_number_invalid",
+      level: "warning",
+      title: `This isn't a valid ${bankName ?? "bank"} account number`,
+      detail: "The last digit of a Nigerian account number is worked out from the bank and the other nine digits. This one doesn't fit, so it is mistyped, made up, or from another bank.",
+      source: "number",
+    },
+  };
 }
 
 function notFound(bankName: string | null): Signal {

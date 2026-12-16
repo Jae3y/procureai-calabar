@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { DEMO_BUYER, DEMO_REQUEST_TEXT } from "@/lib/demo/script";
+import { DEMO_BUYER, DEMO_SCENARIOS } from "@/lib/demo/script";
 import { getSetting } from "@/lib/domain/settings";
 import { env } from "@/lib/env";
 import { buyerSessionCookie, isAdmin } from "@/lib/http/session";
@@ -23,7 +23,7 @@ export async function GET(req: Request): Promise<Response> {
   const url = new URL(req.url);
   if (e.ADMIN_TOKEN && !isAdmin(req)) {
     const own = await db().buyer.create({ data: { ...DEMO_BUYER } });
-    const headers = new Headers({ Location: new URL(`/buy?text=${encodeURIComponent(DEMO_REQUEST_TEXT)}`, e.APP_BASE_URL).toString() });
+    const headers = new Headers({ Location: new URL(`/buy?text=${encodeURIComponent(DEMO_SCENARIOS.full())}`, e.APP_BASE_URL).toString() });
     headers.append("Set-Cookie", buyerSessionCookie(own.id));
     return new Response(null, { status: 303, headers });
   }

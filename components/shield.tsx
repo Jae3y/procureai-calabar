@@ -54,6 +54,7 @@ const SOURCE_LABEL: Record<Signal["source"], string> = {
   ai: "Found in the chat by AI",
   bank: "From the bank",
   registry: "From the scam registry",
+  number: "Worked out from the account number",
   prices: "From the Fair Price Index (published prices)",
 };
 
@@ -64,7 +65,7 @@ async function fileToBase64(file: File): Promise<string> {
   return btoa(bin);
 }
 
-export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; code: string }>; stats: { checks: number; highRisk: number; reportedAccounts: number } | null }) {
+export function ShieldChecker({ banks, testBank, stats }: { banks: Array<{ name: string; code: string }>; testBank: boolean; stats: { checks: number; highRisk: number; reportedAccounts: number } | null }) {
   const [chatText, setChatText] = useState("");
   const [accountNumber, setAccountNumber] = useState("");
   const [bankCode, setBankCode] = useState("");
@@ -199,6 +200,15 @@ export function ShieldChecker({ banks, stats }: { banks: Array<{ name: string; c
               <BankPicker banks={banks} value={bankCode} onChange={setBankCode} invalid={false} />
             </div>
           ) : null}
+          {testBank ? (
+            <p className="note" style={{ fontSize: 14, marginTop: 16 }}>
+              Test mode: the bank tells Shield the name on only a few real accounts a day. The practice account{" "}
+              <button type="button" className="btn-text" onClick={() => setAccountNumber(PRACTICE_ACCOUNT.number)}>
+                {PRACTICE_ACCOUNT.number}
+              </button>{" "}
+              always works. Every other check runs in full.
+            </p>
+          ) : null}
         </details>
 
         {error ? (
@@ -321,7 +331,7 @@ function ShieldVerdict({ result }: { result: ShieldResult }) {
   const marked = result.signals.some((s) => s.match && result.readText.includes(s.match));
   const notChecked = [
     !result.checked.ai && "AI reading of the chat (fixed scam patterns still ran)",
-    result.account && !result.checked.bank && "the account name at the bank",
+    result.account && !result.checked.bank && "the name on the account (the bank couldn't be asked just now)",
     !result.price && "the price (no priced item from the Fair Price Index was found in the chat)",
   ].filter(Boolean) as string[];
 

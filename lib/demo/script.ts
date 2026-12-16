@@ -1,3 +1,5 @@
+import { addDays, formatCivilDate, lagosDate } from "@/lib/ai/dates";
+
 /**
  * The demo scenario from the brief (§12). Kora's sandbox only verifies its own test identities, so
  * Vendors B and C both use the documented valid test data (RC00000011 + 058/0123456789 → "John Doe
@@ -8,15 +10,16 @@
 
 export const DEMO_BUYER = { name: "Tolu Adebayo", email: "tolu.adebayo@example.com" } as const;
 
-export const DEMO_REQUEST_TEXT = "300 branded T-shirts, under ₦1.5m, delivered by 23 October";
+/** A delivery date three weeks from today (Lagos time), so the demo never asks for a day that has passed. */
+const demoDate = () => formatCivilDate(addDays(lagosDate(new Date()), 21));
 
 /**
  * Two pitches. "full" (₦1,260,000) shows Kora's ₦1,000,000-per-account cap as two transfers; "short"
  * (₦840,000) is one transfer for a quick demo. Both make the cheapest vendor fail Kora's check.
  */
 export const DEMO_SCENARIOS = {
-  full: DEMO_REQUEST_TEXT,
-  short: "200 branded T-shirts, under ₦1m, delivered by 23 October",
+  full: () => `300 branded T-shirts, under ₦1.5m, delivered by ${demoDate()}`,
+  short: () => `200 branded T-shirts, under ₦1m, delivered by ${demoDate()}`,
 } as const;
 export type DemoScenario = keyof typeof DEMO_SCENARIOS;
 

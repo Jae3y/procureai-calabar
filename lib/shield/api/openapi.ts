@@ -101,7 +101,7 @@ export function buildOpenApi(origin: string) {
             detail: { type: "string" },
             evidence: { type: "string", description: "The words from the chat that triggered the signal, with a little of the text around them." },
             match: { type: "string", description: "Exactly the words that matched, as written in the chat. Use it to highlight them." },
-            source: { type: "string", enum: ["chat", "ai", "bank", "registry", "prices"] },
+            source: { type: "string", enum: ["chat", "ai", "bank", "registry", "prices", "number"] },
           },
         },
         CheckResult: {

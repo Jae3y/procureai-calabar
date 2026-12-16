@@ -40,6 +40,7 @@ const PUBLIC_TEXT: Record<SignalId, string> = {
   price_far_below_market: "The price quoted is far below the usual market price",
   price_above_market: "The price quoted is well above the usual market price",
   unconfirmed_reports: "The payment account has an unconfirmed scam report",
+  account_number_invalid: "The account number did not fit the bank it was given for",
   pay_on_delivery: "Offered payment on delivery",
   account_name_matches: "The account name matched the vendor's name",
   price_fair: "The price quoted is in line with the usual market price",
