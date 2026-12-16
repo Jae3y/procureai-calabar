@@ -5,6 +5,8 @@
 **Try it: [shield.procureai.com.ng](https://shield.procureai.com.ng)** · new in this sprint:
 **[ProcureAI Shield, the free scam check](https://shield.procureai.com.ng/shield)** (no sign-up)
 
+**Demo video (4:41): [watch the post](https://www.linkedin.com/feed/update/urn:li:ugcPost:7538929749457448960)**
+
 Team: **Jackson Sixtus Abetianbe** (solo), PROCURE-AI TECHNOLOGIES.
 
 [The problem](#the-problem) · [ProcureAI](#procureai-the-product) · [Shield](#shield-built-in-this-sprint) · [Tour](#60-second-tour) ·
