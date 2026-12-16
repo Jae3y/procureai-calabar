@@ -221,7 +221,7 @@ Never commit keys. `.env` files are ignored by git.
 
 | Suite | Count | Where it runs |
 |---|---|---|
-| Unit (`npm run test:unit`, Vitest) | **455 tests**, 110 of them for Shield | Locally and in CI |
+| Unit (`npm run test:unit`, Vitest) | **457 tests**, 110 of them for Shield | Locally and in CI |
 | Integration (`npm run test:integration`, real Postgres) | **335 tests**, 29 of them for Shield | In CI, on a throwaway Postgres |
 | End to end (Playwright) | 2 tests for the older ProcureAI app | By hand; not re-run in the sprint |
 
